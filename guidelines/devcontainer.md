@@ -181,6 +181,75 @@ what to do for each change. The changelog lists only pull requests.
 - `sap-docs` is a community MCP server that searches SAP Help, the ABAP keyword documentation and
   SAP community content: the first place to look before guessing an SAP fact.
 
+### Example: write in DEV, compare with QA
+
+The usual setup for a project: the assistant changes code in DEV and reads the same object in QA,
+to see what is already there. Nothing moves from DEV to QA through ARC-1: the change reaches QA
+the way it always does, with the transport. QA stays read-only.
+
+**ARC-1 in the container (one server per system).** Two entries in `<project>/.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "sap-dev": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "arc-1@1.11.0"],
+      "env": {
+        "SAP_URL": "https://<dev-host>:<port>",
+        "SAP_CLIENT": "100",
+        "SAP_USER": "${SAP_USER}",
+        "SAP_PASSWORD": "${SAP_PASSWORD_DEV_100}",
+        "SAP_ALLOW_WRITES": "true",
+        "SAP_ALLOWED_PACKAGES": "$TMP,ZTEAM/**"
+      }
+    },
+    "sap-qas": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "arc-1@1.11.0"],
+      "env": {
+        "SAP_URL": "https://<qas-host>:<port>",
+        "SAP_CLIENT": "100",
+        "SAP_USER": "${SAP_USER}",
+        "SAP_PASSWORD": "${SAP_PASSWORD_QAS_100}"
+      }
+    }
+  }
+}
+```
+
+and `<project>/.claude/sap-guard.json`:
+
+```json
+{"read_only_servers": ["sap-qas"]}
+```
+
+- `sap-dev` can write, but only in `$TMP` and in `ZTEAM` with its sub-packages (`ZTEAM/**` is
+  the package and every package below it).
+- `sap-qas` has no `SAP_ALLOW_WRITES`, so ARC-1 refuses every change there. `sap-guard.py` is the
+  second lock: it denies write actions on `sap-qas` even if someone switches writes on by mistake.
+- Transport changes stay off on both (`SAP_ALLOW_TRANSPORT_WRITES`). Releasing a transport always
+  asks you first.
+- The SAP user needs only display authorization in QA.
+
+Then ask as usual: *"change the method GET_ITEMS of ZCL_ORDER_SERVICE in DEV, then compare it
+with the version in QA"*. The assistant edits on `sap-dev`, reads on `sap-qas` and shows the
+difference.
+
+**One shared ARC-1 for the team (SAP BTP, experimental).** Since 1.11.0 one ARC-1 application on
+SAP BTP Cloud Foundry can serve several systems, each on its own address (`/DEV/001/mcp`,
+`/QAS/001/mcp`). It needs a deployment built from source, Principal Propagation (every change runs
+under the developer's own SAP user) and target authorization. Writes need three switches to
+agree: `SAP_ALLOW_WRITES` on the application, `arc1.allow_writes=true` on the BTP destination of
+DEV, and a write grant for the user. A package must be allowed both in the application's
+`SAP_ALLOWED_PACKAGES` and in the destination's `arc1.allowed_packages`. The QA destination has
+none of the write properties. Writes work only on the address of one system, never on the shared
+`/multi/mcp` address. Transport and Git management are not available in this mode, and neither is
+the RAP generator. ARC-1 marks multi-system writes as experimental: setup and limits are in
+ARC-1's `docs_page/multi-target-setup.md` and `docs_page/multi-target-writes.md`.
+
 ## Pitfalls
 
 - **Git push uses the host's credentials.** VS Code forwards Git credential requests to the host's
