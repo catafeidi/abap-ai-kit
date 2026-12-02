@@ -3,7 +3,8 @@
 // Copilot and Codex. Details, SAP credentials and pitfalls: guidelines/devcontainer.md in the kit.
 {
   "name": "<PROJECT>",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  // Ubuntu base image plus company root certificates from certs/ (TLS-inspecting proxy)
+  "build": { "dockerfile": "Dockerfile" },
   "features": {
     "ghcr.io/devcontainers/features/python:1": {},
     // Node: MCP servers started through npx (ARC-1, UI5, Fiori, mcp-remote)
@@ -17,7 +18,11 @@
   ],
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
-    "AI_KIT_HOME": "/home/vscode/.ai-kit"
+    "AI_KIT_HOME": "/home/vscode/.ai-kit",
+    // Node (MCP servers through npx) and Python requests use their own certificate lists:
+    // point them at the system list, which holds the company root certificates as well.
+    "NODE_EXTRA_CA_CERTS": "/etc/ssl/certs/ca-certificates.crt",
+    "REQUESTS_CA_BUNDLE": "/etc/ssl/certs/ca-certificates.crt"
   },
   "remoteEnv": {
     // Your SAP user: not a secret, set once on the host (Windows: setx SAP_USER <USER>).
