@@ -114,7 +114,30 @@ In Claude Code the independent review runs as a separate read-only agent; in Cop
 the assistant runs the same checklist itself. The read-only system and secret guards are Claude
 Code hooks (plus a git pre-push hook for the secret scan).
 
-## Quickstart (Windows, 2 minutes)
+## Quickstart (Windows, in a dev container: recommended)
+
+```powershell
+git clone https://github.com/catafeidi/abap-ai-kit D:\ai-kit
+powershell -ExecutionPolicy Bypass -File D:\ai-kit\scripts\setup-container.ps1
+```
+
+The script asks how the containers should run. **Docker Engine in WSL2** is free for everyone,
+also for companies, and the script installs WSL2, Ubuntu and Docker Engine for you. The other
+choices are **a tool you already have**, such as your company's Docker Desktop or Podman, or
+**no container**. Then it installs what is missing and
+opens the kit in VS Code; click *Reopen in Container* and run `claude`.
+
+Why a container: on Windows, a command you approve once with "don't ask again" runs with your
+Windows rights on every drive, and Claude Code's sandbox is not available there. In the container
+the assistant only sees the repository. Anthropic recommends this isolation in the
+[Claude Code security documentation](https://code.claude.com/docs/en/security). Details and
+pitfalls: `guidelines/devcontainer.md`.
+
+**AI assistants installing the kit for someone:** ask that person the question above first (with
+the Docker Desktop licence note from `guidelines/devcontainer.md`), then run
+`scripts\setup-container.ps1 -Runtime <wsl|existing|none>`. Never choose for them.
+
+## Quickstart (Windows, directly on the machine, 2 minutes)
 
 ```powershell
 git clone https://github.com/catafeidi/abap-ai-kit D:\ai-kit
@@ -160,7 +183,10 @@ deleted: your current folder stays as it is until you delete it yourself.
 ```text
 Install the ABAP AI Kit on this machine and adopt my current work into it.
 1. Clone https://github.com/catafeidi/abap-ai-kit to <D:\ai-kit>, read its README.md and AGENTS.md.
-2. Run scripts\install.ps1 -DryRun, show me what it changes, then run it and wire the hooks
+2. Ask me how to run it: Docker Engine in WSL2 (free), a container tool I already have (Docker
+   Desktop, Podman), or no container (guidelines/devcontainer.md). For a container, run
+   scripts\setup-container.ps1 -Runtime <wsl|existing> and tell me what to click. Without one, run
+   scripts\install.ps1 -DryRun, show me what it changes, then run it and wire the hooks
    (templates/settings.example.json into ~/.claude/settings.json; install gitleaks if missing).
 3. Adopt the folder <C:\path\to\my\work> as project <PROJECTNAME> by following
    guidelines/adopt-project.md: show me the mapping before copying, copy (never move or delete),
@@ -204,7 +230,7 @@ project `AGENTS.md`, its MCP servers and its notes.
 | `skills/` | `clean-abap`, `abap-code-review`, `abap-cloud`, `atc-cloudification`, `abap-cloud-migration`, `sap-abap` (37 SAP cheat sheets), `sap-abap-cds`, `rap-implementation` (RAP platform facts and pitfalls), `ui5-official-guidelines` (SAP's UI5 pages), `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, `sap-api-style`, `work-tracking`, `find-information`, `support-case`, `spec-intake`, `tech-doc` | When the prompt matches |
 | `agents/` | `abap-reviewer`, `ui5-reviewer`: read-only independent reviewers | On demand (Claude Code) |
 | `hooks/` | Guards: `rm -rf`, `.env` edits, injection shapes, gitleaks before push, read-only SAP systems, transport releases (with tests) | Every tool call |
-| `scripts/` | `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `new-project.ps1`, `new-project.sh`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py` | By you |
+| `scripts/` | `setup-container.ps1`, `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `devcontainer/wsl-docker.sh`, `new-project.ps1`, `new-project.sh`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py` | By you |
 | `.devcontainer/` | Dev container for the kit | Reopen in Container |
 | `templates/` | Project skeleton (with an ADR template in `decisions/`), dev container for project repositories, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
 

@@ -38,7 +38,7 @@ jobs:
           skills/ui5-official-guidelines/reference skills/clean-abap/reference
           skills/abap-code-review/reference
       - name: Shell scripts parse
-        run: bash -n scripts/install.sh scripts/devcontainer/post-create.sh scripts/new-project.sh
+        run: bash -n scripts/install.sh scripts/devcontainer/post-create.sh scripts/devcontainer/wsl-docker.sh scripts/new-project.sh
       - name: new-project.sh (create, run again, project stays out of the kit repository)
         run: |
           bash scripts/new-project.sh CI-DEMO
