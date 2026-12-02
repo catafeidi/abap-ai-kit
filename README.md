@@ -121,6 +121,9 @@ git clone https://github.com/catafeidi/abap-ai-kit D:\ai-kit
 powershell -ExecutionPolicy Bypass -File D:\ai-kit\scripts\setup-container.ps1
 ```
 
+Run it in a normal PowerShell window, as your normal user: it asks for administrator rights
+itself, only to install WSL2 and Ubuntu.
+
 The script asks how the containers should run. **Docker Engine in WSL2** is free for everyone,
 also for companies, and the script installs WSL2, Ubuntu and Docker Engine for you. The other
 choices are **a tool you already have**, such as your company's Docker Desktop or Podman, or
@@ -135,7 +138,9 @@ pitfalls: `guidelines/devcontainer.md`.
 
 **AI assistants installing the kit for someone:** ask that person the question above first (with
 the Docker Desktop licence note from `guidelines/devcontainer.md`), then run
-`scripts\setup-container.ps1 -Runtime <wsl|existing|none>`. Never choose for them.
+`scripts\setup-container.ps1 -Runtime <wsl|existing|none>`. Never choose for them. For `wsl`,
+give them the command to run in their own PowerShell window: it waits for an administrator prompt
+and the Ubuntu user name and password, which only they can answer.
 
 ## Quickstart (Windows, directly on the machine, 2 minutes)
 

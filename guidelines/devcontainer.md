@@ -16,7 +16,11 @@ in the [dev container documentation](https://code.claude.com/docs/en/devcontaine
 First ask how the containers should run: the three choices below, with the licence note for
 Docker Desktop. Then run `scripts/setup-container.ps1 -Runtime <wsl|existing|none>`. Do not pick
 for the user. The script opens windows that only the user can answer (administrator prompt, the
-Ubuntu user name and password): tell the user before you run it. For a project repository, copy
+Ubuntu user name and password) and waits for them: give the user the command to run in their own
+PowerShell window, as their normal user (not "Run as administrator": the script asks for
+administrator rights itself, for the WSL step only). Run from your shell, it waits without showing
+anything. Through Claude Code's `!` prefix (Git Bash) write the path with forward slashes:
+`D:/ai-kit/scripts/setup-container.ps1`; Bash removes the backslashes. For a project repository, copy
 the template (below), fill in the project name, show the user the MANUAL steps, and stop at
 passwords: never ask for one.
 
@@ -43,7 +47,16 @@ Then, in VS Code: *Reopen in Container*, wait for the first build, run `claude` 
 `-DryRun` the script only shows what it would do. Run it again at any time: it only changes what is
 missing.
 
+Run the script as your normal user. It asks for administrator rights (UAC) itself, only for the
+WSL2 / Ubuntu install. Run as administrator, it would set up VS Code and WSL for the administrator
+account instead of yours.
+
 WSL2 notes:
+
+- **Ubuntu download stays at 0%:** the script installs with `wsl --install -d Ubuntu
+  --web-download`, which downloads directly. Without `--web-download` the download goes through the
+  Microsoft Store, which company policies, proxies or a VPN often block. If the direct download
+  stays at 0% too, disconnect the VPN for the download.
 
 - **WSL is not the isolation, the container is.** Ubuntu in WSL mounts your Windows drives under
   `/mnt/c`, `/mnt/d`. Start Claude Code in the container, not in the Ubuntu terminal.
@@ -54,6 +67,55 @@ WSL2 notes:
 - **Company VPN:** if the SAP systems are not reachable from Ubuntu with the VPN on, try mirrored
   networking: `[wsl2]` and `networkingMode=mirrored` in `%UserProfile%\.wslconfig`, then
   `wsl --shutdown`.
+
+## Company proxy that inspects TLS
+
+Symptom: `docker pull` or the first build fails with `x509: certificate signed by unknown
+authority` (or "unable to get local issuer certificate"). The company proxy (Zscaler, Netskope,
+Palo Alto, ...) re-signs HTTPS traffic with its own root certificate. Windows trusts it; Ubuntu,
+Docker and the container do not. Check with
+`echo | openssl s_client -connect mcr.microsoft.com:443 2>/dev/null | openssl x509 -noout -issuer`:
+a proxy name as issuer confirms it. Often only some sites are inspected (in one case
+`mcr.microsoft.com`, `ghcr.io` and `www.python.org`, but not GitHub or npm).
+
+**`setup-container.ps1` does this for you.** It connects to a few of the hosts the container
+needs. If Windows builds a chain that ends in a root missing from Microsoft's public root list
+(`Cert:\LocalMachine\AuthRoot`), the company added that root: the script prints
+`company root certificate found` with its name and then:
+
+| Runtime | What the script does with the root certificate |
+|---|---|
+| `wsl` | saves it to `<kit>\local\certs\`, installs it in Ubuntu (`/usr/local/share/ca-certificates/`, `update-ca-certificates`, Docker restart) before Docker Engine is installed, and copies it to `~/ai-kit/local/certs/` |
+| `existing` | saves it to `<kit>\local\certs\` (Docker Desktop itself pulls with the Windows certificate store) |
+| `none` | nothing: no container |
+
+Every image then trusts it. The kit's `.devcontainer/Dockerfile` adds every `*.crt` from
+`local/certs/` before the features install. The project template's `Dockerfile` does the same
+from `<project>/.devcontainer/certs/`. `NODE_EXTRA_CA_CERTS` and `REQUESTS_CA_BUNDLE` point Node
+and Python at the system list.
+
+**For a project repository:** copy the `.crt` files from `<kit>/local/certs/` to
+`<project>/.devcontainer/certs/`. The template's `certs/.gitignore` keeps them out of Git. Then
+run *Rebuild Container*.
+
+**By hand** (the proxy came later, or you set up the machine without the script):
+
+1. Export the root certificate from Windows (PowerShell; replace the name with the root from the
+   check above):
+   ```powershell
+   $c = Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like '*CN=Zscaler Root CA*'
+   "-----BEGIN CERTIFICATE-----`n" + [Convert]::ToBase64String($c.RawData, 'InsertLineBreaks') +
+     "`n-----END CERTIFICATE-----" | Set-Content -Encoding ascii company-root-ca.crt
+   ```
+   Or run `setup-container.ps1` again: it only adds what is missing.
+2. Ubuntu and Docker Engine: copy the file to `/usr/local/share/ca-certificates/`, run
+   `sudo update-ca-certificates`, then `sudo systemctl restart docker`.
+3. The container: put the file in `local/certs/` of the kit (or `.devcontainer/certs/` of the
+   project), then *Rebuild Container*. Check in the container:
+   `curl -sI https://www.python.org | head -1` answers `HTTP/2 200`.
+
+The root certificate is public, not a secret. It still names your employer, so it stays in
+`local/` or `.devcontainer/certs/` and out of public repositories.
 
 ## Which container
 
