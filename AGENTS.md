@@ -59,7 +59,7 @@ relative to the kit root.
 | Tiles, target mappings, catalogs, spaces / pages, business roles | `guidelines/ui5/launchpad.md` |
 | Setting up Fiori / UI5 development on a machine (VS Code extensions, UI5 and Fiori MCP servers) | `scripts/setup-fiori.py --project <folder>` |
 | Setting up SAP access on a machine (ADT for VS Code, MCP for Claude / Copilot) | `guidelines/abap/adt-vscode-setup.md` (steps marked AUTO / MANUAL; script `scripts/adt-vscode/setup_adt_vscode.py`) |
-| Setting up a dev container, SAP access from a container (ARC-1), SAP user and passwords there | `guidelines/devcontainer.md`; templates in `.devcontainer/` and `templates/devcontainer/` |
+| Installing the kit on Windows, setting up a dev container (ask first: Docker Engine in WSL2, an existing Docker Desktop / Podman, or no container), SAP access from a container (ARC-1), SAP user and passwords there | `guidelines/devcontainer.md`; `scripts/setup-container.ps1 -Runtime <wsl\|existing\|none>`; templates in `.devcontainer/` and `templates/devcontainer/` |
 | Keeping project notes, cases, features, bugs | `guidelines/notes.md` |
 | Recording a decision of the project (ADR) | `templates/project/decisions/` (template and when to write a new ADR or an amendment); `rules/decision-making.md` |
 | Writing documentation, ADRs or tickets that other people read | `guidelines/writing-style.md` (plain English); check with `scripts/docs/plain_english.py`, links with `scripts/docs/check_links.py` |

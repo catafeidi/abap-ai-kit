@@ -2,11 +2,58 @@
 
 A dev container gives every developer the same Linux toolchain (Python, Node, Claude Code,
 gitleaks) with the kit already wired in, on Windows, macOS or Linux. Requirements on the host:
-Docker (Docker Desktop on Windows / macOS), VS Code with the Dev Containers extension, and network
-to your SAP systems from the host (VPN): the container uses the host's network.
+a container engine (Docker Engine in WSL2, Docker Desktop, Podman), VS Code with the Dev
+Containers extension, and network to your SAP systems from the host (VPN).
 
-**AI assistants:** when the user asks to set up a dev container, copy the template (below), fill
-in the project name, show the user the MANUAL steps, and stop at passwords: never ask for one.
+It is also the safer way to run an AI assistant. Directly on Windows, a command you approved once
+runs with the rights of your Windows user, on every drive. "Don't ask again" is saved per
+repository and command, and Claude Code's own sandbox is not available on native Windows. In a container
+the assistant sees the mounted repository and nothing else. Anthropic recommends this isolation in
+the [Claude Code security documentation](https://code.claude.com/docs/en/security); its limits are
+in the [dev container documentation](https://code.claude.com/docs/en/devcontainer).
+
+**AI assistants:** the user asks to install the kit or to set up a dev container on Windows?
+First ask how the containers should run: the three choices below, with the licence note for
+Docker Desktop. Then run `scripts/setup-container.ps1 -Runtime <wsl|existing|none>`. Do not pick
+for the user. The script opens windows that only the user can answer (administrator prompt, the
+Ubuntu user name and password): tell the user before you run it. For a project repository, copy
+the template (below), fill in the project name, show the user the MANUAL steps, and stop at
+passwords: never ask for one.
+
+## Setting up the machine (Windows, one script)
+
+```powershell
+git clone https://github.com/catafeidi/abap-ai-kit D:\ai-kit
+powershell -ExecutionPolicy Bypass -File D:\ai-kit\scripts\setup-container.ps1
+```
+
+The script asks one question:
+
+| Choice | When | What the script does |
+|---|---|---|
+| 1 Docker Engine in WSL2 (`-Runtime wsl`, recommended) | No container tool yet; you want something free for any company size | Installs WSL2 and Ubuntu if missing (administrator prompt; Windows may ask to restart, then run the script again), Docker Engine from Docker's apt repository (`scripts/devcontainer/wsl-docker.sh`), clones the kit to `~/ai-kit` in Ubuntu, installs the VS Code extensions WSL and Dev Containers, opens the kit in VS Code through WSL |
+| 2 A tool you already have (`-Runtime existing`) | Docker Desktop, Podman Desktop or Rancher Desktop is installed, for example with your company's licence | Checks that `docker` or `podman` answers, installs Dev Containers, opens the kit in VS Code |
+| 3 No container (`-Runtime none`) | You accept that the assistant runs with your Windows rights | Runs `install.ps1` |
+
+Docker Engine is open source and free for everyone. Docker Desktop is free for personal use,
+education and non-commercial open source. For companies it is free below 250 employees and
+USD 10 million annual revenue; larger companies need a paid Docker subscription.
+
+Then, in VS Code: *Reopen in Container*, wait for the first build, run `claude` and log in. With
+`-DryRun` the script only shows what it would do. Run it again at any time: it only changes what is
+missing.
+
+WSL2 notes:
+
+- **WSL is not the isolation, the container is.** Ubuntu in WSL mounts your Windows drives under
+  `/mnt/c`, `/mnt/d`. Start Claude Code in the container, not in the Ubuntu terminal.
+- **Keep repositories inside Ubuntu** (`~/projects`), not under `/mnt/c`: builds are much faster
+  and the container only mounts the project folder.
+- **Docker Desktop installed as well:** turn off its WSL integration for Ubuntu, otherwise its
+  `docker` command is used instead of Docker Engine.
+- **Company VPN:** if the SAP systems are not reachable from Ubuntu with the VPN on, try mirrored
+  networking: `[wsl2]` and `networkingMode=mirrored` in `%UserProfile%\.wslconfig`, then
+  `wsl --shutdown`.
 
 ## Which container
 
