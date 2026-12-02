@@ -18,6 +18,15 @@
   none     No container: runs install.ps1 on Windows. Claude Code then runs with the rights of your
            Windows user, on all your drives.
 
+  Administrator rights: start the script as your normal user. Only the WSL2 / Ubuntu install needs
+  them; the script asks for them itself (an administrator prompt, UAC) for that step. Do not run
+  the whole script as administrator: the VS Code extensions and the WSL setup would then be made
+  for the administrator account, not for you.
+
+  Run it in your own PowerShell window. The WSL step opens windows that only you can answer (the
+  administrator prompt, the Ubuntu user name and password) and waits for them; started from an AI
+  assistant's shell it waits there without showing anything.
+
   Why a container: guidelines/devcontainer.md. Assistants that run this script for a person must
   ask that person the question first and pass the answer as -Runtime.
 
@@ -129,11 +138,17 @@ if ($Runtime -eq 'existing') {
 if (-not ((Get-Distros) -contains $Distro)) {
     Say "install WSL2 and $Distro (needs administrator rights; Windows may ask to restart)"
     if ($DryRun) { Say "stop here: the next steps need $Distro"; exit 0 }
-    Write-Output "A window opens for $Distro. Choose a user name and a password for Linux (they are not your"
-    Write-Output 'Windows login), then type "exit" in that window. If Windows asks to restart, restart and run'
-    Write-Output 'this script again.'
-    if (Test-Admin) { & wsl.exe --install -d $Distro }
-    else { Start-Process -FilePath 'wsl.exe' -ArgumentList @('--install', '-d', $Distro) -Verb RunAs -Wait }
+    if (-not (Test-Admin)) {
+        Write-Output 'Windows now asks for administrator rights (UAC): approve it. Only this step needs them.'
+    }
+    Write-Output "A window opens and downloads $Distro. Then choose a user name and a password for Linux (they"
+    Write-Output 'are not your Windows login) and type "exit" in that window. If Windows asks to restart, restart'
+    Write-Output 'and run this script again.'
+    # --web-download: straight from the internet. The default goes through the Microsoft Store,
+    # which company policies, proxies or a VPN often block: it then stays at 0% for good.
+    $wslArgs = @('--install', '-d', $Distro, '--web-download')
+    if (Test-Admin) { & wsl.exe @wslArgs }
+    else { Start-Process -FilePath 'wsl.exe' -ArgumentList $wslArgs -Verb RunAs -Wait }
     if (-not ((Get-Distros) -contains $Distro)) {
         Stop-Setup "$Distro is not ready yet. Restart Windows if it asked for it, finish the $Distro setup (user name and password), then run this script again."
     }

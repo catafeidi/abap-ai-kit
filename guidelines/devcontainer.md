@@ -16,7 +16,11 @@ in the [dev container documentation](https://code.claude.com/docs/en/devcontaine
 First ask how the containers should run: the three choices below, with the licence note for
 Docker Desktop. Then run `scripts/setup-container.ps1 -Runtime <wsl|existing|none>`. Do not pick
 for the user. The script opens windows that only the user can answer (administrator prompt, the
-Ubuntu user name and password): tell the user before you run it. For a project repository, copy
+Ubuntu user name and password) and waits for them: give the user the command to run in their own
+PowerShell window, as their normal user (not "Run as administrator": the script asks for
+administrator rights itself, for the WSL step only). Run from your shell, it waits without showing
+anything. Through Claude Code's `!` prefix (Git Bash) write the path with forward slashes:
+`D:/ai-kit/scripts/setup-container.ps1`; Bash removes the backslashes. For a project repository, copy
 the template (below), fill in the project name, show the user the MANUAL steps, and stop at
 passwords: never ask for one.
 
@@ -43,7 +47,16 @@ Then, in VS Code: *Reopen in Container*, wait for the first build, run `claude` 
 `-DryRun` the script only shows what it would do. Run it again at any time: it only changes what is
 missing.
 
+Run the script as your normal user. It asks for administrator rights (UAC) itself, only for the
+WSL2 / Ubuntu install. Run as administrator, it would set up VS Code and WSL for the administrator
+account instead of yours.
+
 WSL2 notes:
+
+- **Ubuntu download stays at 0%:** the script installs with `wsl --install -d Ubuntu
+  --web-download`, which downloads directly. Without `--web-download` the download goes through the
+  Microsoft Store, which company policies, proxies or a VPN often block. If the direct download
+  stays at 0% too, disconnect the VPN for the download.
 
 - **WSL is not the isolation, the container is.** Ubuntu in WSL mounts your Windows drives under
   `/mnt/c`, `/mnt/d`. Start Claude Code in the container, not in the Ubuntu terminal.
