@@ -30,6 +30,31 @@
 - Mark what kind of evidence a statement has: confirmed on a system, observed (cause unclear),
   documented, or extrapolated from a confirmed case.
 
+## Investigating a short dump (ST22)
+The question is usually: did the error start before or after a change? Answer it with dates, not
+with the latest transport that happens to touch the object.
+1. **Read the whole dump**, not only the title: runtime error, exception class, program, include
+   and line, user, client, time, and the list of active calls. Name the system and client.
+2. **Read the code** at the failing line and up the call stack, plus the data the dump shows
+   (variable values). Many dumps come from data or customizing, not from code.
+3. **Dump history:** search for the same runtime error in the same program over a time window.
+   Note the first and last occurrence, how often it happened, and which users and clients.
+   Write down where the history comes from and which window it covers. **On SAP_BASIS 7.50, ARC-1
+   reads dumps from a feed that can leave out dumps older than 24 hours** (since 1.10.0 ARC-1
+   says when this can happen). An empty list from the feed does not mean the error is new. Get
+   the first occurrence from ST22 itself, filtered by date. ST22 also shows variable values
+   that the feed can miss.
+4. **Transports that touched the objects:** the failing program and class, the methods it calls,
+   and the DDIC types it uses. Take the import time into *this* system from its import history
+   (STMS), not the release date in the development system. Compare it with the first occurrence:
+   - **dump before the import:** that transport did not cause it. Look at data, customizing or
+     another change.
+   - **dump after the import:** the transport is a suspect. Read its change at the failing line
+     before you call it the cause.
+5. **Hand over** in the case or ticket so that the next person can continue: the object and line,
+   the dump history (first, last, count, window, source), the suspect transport and why, and what
+   is not verified. Dumps contain user names and business data: anonymise before you share.
+
 ## How ADT and ADT-based MCP servers behave (verified in practice)
 - **The syntax check is not the release check.** It stops at the first error (to validate code
   after a line that depends on a not-yet-activated object, remove that line and check again), and

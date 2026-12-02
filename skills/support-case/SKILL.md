@@ -30,7 +30,8 @@ one; this is the generic method. Notes structure: kit `guidelines/notes.md`. CRM
 6. **Root cause with evidence:** quote the log line, field or source line; separate
    *established* from *not verified* in `case.md`. Name the system and client a fact was
    verified on, after a connection check; say so when it is not the system that holds the
-   source of truth.
+   source of truth. For an ABAP short dump, follow "Investigating a short dump" in kit
+   `guidelines/abap/sap-systems.md` (dump history, then transports by import time).
 7. **Deliver:** what the case is, why it looks like that, root cause, what to tell the customer
    (numbered steps), what is not verified. Always write the reply to the customer as a file
    in the case folder (`reply-draft-<date>.txt`), in the language of the thread, plus an
