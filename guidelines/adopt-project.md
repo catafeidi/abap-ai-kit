@@ -30,7 +30,8 @@ structure of `guidelines/notes.md`, **nothing lost**, every tool still working.
    upper case) and, if not the default next to the kit, the parent folder. If the folder is itself a
    git repository with a remote, do not copy it: add `AGENTS.md` / `CLAUDE.md` at its root and keep
    the notes folders out of its Git (`AGENTS.md`, project layer).
-4. **Create the skeleton:** `scripts/new-project.ps1 -Name <NAME>`.
+4. **Create the skeleton:** `scripts/new-project.ps1 -Name <NAME>` (Windows) or
+   `bash scripts/new-project.sh <NAME>` (Linux, macOS, dev container).
 5. **Map every item to its owner** (`guidelines/notes.md`):
    - one topic per folder in `implementations/<ticket>_<slug>/`: spec, technical documentation,
      local sources, review documents and the scripts that build its documents go together;

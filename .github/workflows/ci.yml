@@ -38,7 +38,15 @@ jobs:
           skills/ui5-official-guidelines/reference skills/clean-abap/reference
           skills/abap-code-review/reference
       - name: Shell scripts parse
-        run: bash -n scripts/install.sh scripts/devcontainer/post-create.sh
+        run: bash -n scripts/install.sh scripts/devcontainer/post-create.sh scripts/new-project.sh
+      - name: new-project.sh (create, run again, project stays out of the kit repository)
+        run: |
+          bash scripts/new-project.sh CI-DEMO
+          test -f CI-DEMO/AGENTS.md && test -f CI-DEMO/decisions/0000-template.md && test -d CI-DEMO/.git
+          grep -q "CI-DEMO" CI-DEMO/AGENTS.md
+          test "$(bash scripts/new-project.sh CI-DEMO | grep -c '^create')" -eq 0
+          test -z "$(git status --porcelain --ignored=no | grep CI-DEMO)"
+          ! bash scripts/new-project.sh '../x' 2>/dev/null
       - name: install.sh in an empty home (run twice, the second run must change nothing)
         run: |
           export HOME=$(mktemp -d)

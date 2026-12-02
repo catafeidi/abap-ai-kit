@@ -83,9 +83,10 @@ without struck-through text, with the reviewers' comments).
 
 Project folders under the kit root are never part of the kit repository (see `.gitignore`).
 
-**When asked to set up a new project:** run `scripts/new-project.ps1 -Name <NAME>` (creates the
-folder next to the kit with the structure of `guidelines/notes.md`; `-Parent <folder>` for another
-place). Then fill the project `AGENTS.md` by asking the user only what you cannot find out: what the
+**When asked to set up a new project:** run `scripts/new-project.ps1 -Name <NAME>` on Windows or
+`bash scripts/new-project.sh <NAME>` on Linux, macOS and in the dev container (creates the folder
+next to the kit with the structure of `guidelines/notes.md`; `-Parent <folder>` or a second
+argument for another place). Then fill the project `AGENTS.md` by asking the user only what you cannot find out: what the
 project is, systems and releases, namespace, ticket system, source of truth per code area. If the
 project is an existing Git repository, add `AGENTS.md` / `CLAUDE.md` at its root instead and keep
 the notes folders out of its Git (`.gitignore`).

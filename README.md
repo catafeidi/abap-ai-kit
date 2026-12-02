@@ -178,7 +178,8 @@ following %AI_KIT_HOME%\guidelines\adopt-project.md.
 **Start a project from scratch:**
 
 ```text
-Set up a new ABAP AI Kit project <PROJECTNAME>: run new-project.ps1, then fill its AGENTS.md by
+Set up a new ABAP AI Kit project <PROJECTNAME>: run new-project.ps1 (Windows) or new-project.sh
+(macOS / Linux / dev container), then fill its AGENTS.md by
 asking me about the systems, releases, namespace and ticket system.
 ```
 
@@ -203,7 +204,7 @@ project `AGENTS.md`, its MCP servers and its notes.
 | `skills/` | `clean-abap`, `abap-code-review`, `abap-cloud`, `atc-cloudification`, `abap-cloud-migration`, `sap-abap` (37 SAP cheat sheets), `sap-abap-cds`, `rap-implementation` (RAP platform facts and pitfalls), `ui5-official-guidelines` (SAP's UI5 pages), `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, `sap-api-style`, `work-tracking`, `find-information`, `support-case`, `spec-intake`, `tech-doc` | When the prompt matches |
 | `agents/` | `abap-reviewer`, `ui5-reviewer`: read-only independent reviewers | On demand (Claude Code) |
 | `hooks/` | Guards: `rm -rf`, `.env` edits, injection shapes, gitleaks before push, read-only SAP systems, transport releases (with tests) | Every tool call |
-| `scripts/` | `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `new-project.ps1`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py` | By you |
+| `scripts/` | `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `new-project.ps1`, `new-project.sh`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py` | By you |
 | `.devcontainer/` | Dev container for the kit | Reopen in Container |
 | `templates/` | Project skeleton (with an ADR template in `decisions/`), dev container for project repositories, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
 
@@ -232,7 +233,8 @@ welcome (`CONTRIBUTING.md`).
 ## Projects and personal settings
 
 Project folders sit next to the kit folders and stay out of its Git (whitelist `.gitignore`).
-`scripts\new-project.ps1 -Name X` creates one with `AGENTS.md`, notes structure,
+`scripts\new-project.ps1 -Name X` (Windows) or `bash scripts/new-project.sh X` (macOS, Linux, dev
+container) creates one with `AGENTS.md`, notes structure, `decisions/`,
 `integrations.json` and its own local Git. ABAP Cloud is the default wherever the system offers it;
 a project can fix the language version per package.
 
