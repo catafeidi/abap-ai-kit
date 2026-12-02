@@ -1,7 +1,8 @@
 # Project notes: structure and habits
 
 Every project folder (next to the kit, never in the kit repository) uses the same shape, so any AI
-finds things without being told. Create it with `scripts/new-project.ps1 -Name <name>`.
+finds things without being told. Create it with `scripts/new-project.ps1 -Name <name>` (Windows)
+or `bash scripts/new-project.sh <name>` (Linux, macOS, dev container).
 
 ```
 <project>/
@@ -24,7 +25,7 @@ finds things without being told. Create it with `scripts/new-project.ps1 -Name <
   _inbox/              unsorted files; sort them, do not let them grow
 ```
 
-Each project folder is its **own local git repository without a remote** (`new-project.ps1` does
+Each project folder is its **own local git repository without a remote** (`new-project` does
 it): AI tools key project memory and project-scoped MCP servers on the git root, and you get a
 history of the notes. Its `.gitignore` keeps customer evidence, attachments and binaries untracked.
 Commit the notes now and then (`git add -A; git commit -m "notes"`).
