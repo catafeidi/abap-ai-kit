@@ -20,3 +20,19 @@ Before the user commits to a non-trivial decision — vendor pick, org move, exp
 ## Decision blocks (when the user asks for a recommendation)
 
 One paragraph stating the decision and why, bullets for next steps. Owner + date on every action.
+
+## Decisions belong to people
+
+- **Propose, do not decide.** For a design choice (architecture, data model, naming scheme, API,
+  scope, a deviation from a guideline) bring evidence, the options and one recommendation. Write
+  the choice into a project file (ADR, configuration, specification) only on explicit instruction,
+  and then with the name of the person who decided and the date. A decision without a name is a
+  guess that looks like a decision.
+- **Findings are not decisions.** Recording that something is blocked, missing or wrong needs no
+  sign-off. Resolving it needs evidence.
+- **Search before you declare something blocked.** Look for the answer in the system, the SAP
+  documentation and the project notes first. A question marked "blocked" that public
+  documentation answers can stall work for months.
+- **Settled is settled.** A decision recorded with a name and reason is not re-opened without new
+  facts. If you have new facts, say which ones and propose an amendment or a new ADR
+  (`templates/project/decisions/`).

@@ -16,6 +16,20 @@
 - When a tool cannot reach a system (VPN, port, handler missing), say so and say which fallback
   system you used instead. Do not conclude that something does not exist.
 
+## Evidence for SAP facts (do not guess)
+- **Order of evidence:** the system itself (error message, code completion, generated code, ADT)
+  -> SAP documentation (ABAP keyword documentation, SAP Help, through the `sap-docs` MCP server
+  where available) -> other official SAP material (`/DMO/` scenarios, tutorials). Blog posts and
+  forum answers often describe another API generation or release: use them for leads, not proof.
+- **Search before you declare something blocked or impossible.** An open question that public SAP
+  documentation already answers costs days for everyone waiting on it.
+- **A roadmap page is not proof** that a feature is or is not available. The release you work on
+  decides; try it there.
+- **If a tool hint contradicts the documentation** (lint, an MCP server's preflight check), the
+  activation on the target system decides. Say which one was wrong.
+- Mark what kind of evidence a statement has: confirmed on a system, observed (cause unclear),
+  documented, or extrapolated from a confirmed case.
+
 ## How ADT and ADT-based MCP servers behave (verified in practice)
 - **The syntax check is not the release check.** It stops at the first error (to validate code
   after a line that depends on a not-yet-activated object, remove that line and check again), and
@@ -42,3 +56,31 @@
   "Service group not published" and HTTP 404 on `$metadata`.
 - **Cross-client reads:** `SELECT ... FROM ... USING CLIENT '<nnn>'`, with `USING CLIENT` after the
   whole `FROM` / `JOIN` clause.
+- **Check the transport need before every write** to a package (the server's transport check, or
+  ask); do not guess from the package name.
+- **Write objects one after another.** Parallel writes collide in the object directory.
+- **A create that stopped halfway** (preflight error, missing package, abort) can leave an object
+  directory entry without source ("exists but has no source code stored"; a new create then fails
+  with "Error when creating object directory entry"). Write the source with **update** under the
+  same name instead of creating again; check the inactive objects first.
+- **Batch activation can report "active" for an empty stub** (an interface without methods, an
+  exception class without its super class), even when the batch failed. After every batch or
+  abort, check the inactive objects and read the source back; otherwise tests and ATC run against
+  the old active state.
+- **"Implementation missing for method X" after activation is often a compile error** that the
+  activation log does not show. Run the syntax check on the **inactive** version to see it;
+  activating again does not help. At runtime the method is simply missing
+  (`CALL_METHOD_NOT_IMPLEMENTED`).
+- **The first activation or test run after a new object** sometimes reports stale errors or runs the
+  old compiled version. Repeat once without a change before you debug; count a result only from the
+  second run.
+- **Where-used finds only static references.** Names held as text (class names in configuration,
+  entity names in strings, dynamic calls) need a source text search as well.
+- **Destructive activation** (removing or renaming columns of a table with data) only after a
+  backup of the rows was made **and its output shown**, not after a message that it ran. Renaming
+  all fields in one step can lose the content; change tables and dependent views in steps.
+- **Some objects are created by hand in ADT**, not through a generator class or an MCP server:
+  transportable objects that are not source code (application log object, authorization object,
+  IAM app, business catalog, business role, job catalog entry and template). The AI stops and hands
+  over type, name, package and full content, and continues after confirmation. Generator APIs for
+  these have left orphan objects that could be neither deleted nor moved.

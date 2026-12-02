@@ -1,6 +1,6 @@
 # Premortem walkthrough — "should we migrate to Postgres?"
 
-A worked example of the [`decision-making.md`](../../decision-making.md) rule firing on a hypothetical decision.
+A worked example of the [`decision-making.md`](../../../rules/decision-making.md) rule firing on a hypothetical decision.
 
 ## The trigger
 

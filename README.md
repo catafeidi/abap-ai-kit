@@ -197,15 +197,15 @@ project `AGENTS.md`, its MCP servers and its notes.
 |---|---|---|
 | `AGENTS.md` | Entry point: defaults, rules index, which guideline for which task | Always |
 | `rules/` | Short always-on rules: security, decisions, estimation, model choice, sessions and notes, work tracking | Always |
-| `guidelines/abap/` | development (cloud first, definition of done), clean-abap, code-review, unit-testing, architecture, security, abap-cloud, sap-systems, adt-vscode-setup | By task |
+| `guidelines/abap/` | development (cloud first, definition of done), rap (RAP / EML rules), naming (objects, packages, namespaces), clean-abap, code-review, unit-testing, architecture, security, abap-cloud, sap-systems, adt-vscode-setup | By task |
 | `guidelines/ui5/` | development (Fiori elements first, legacy-free, definition of done), code-review, launchpad | By task |
-| `guidelines/` | notes (project folder structure), adopt-project (bring existing work into a project), integrations (GitHub / Azure DevOps, Jira / Azure Boards, Confluence, CI, Salesforce) | By task |
-| `skills/` | `clean-abap`, `abap-code-review`, `abap-cloud`, `atc-cloudification`, `abap-cloud-migration`, `sap-abap` (37 SAP cheat sheets), `sap-abap-cds`, `ui5-official-guidelines` (SAP's UI5 pages), `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, `sap-api-style`, `work-tracking`, `find-information`, `support-case`, `spec-intake`, `tech-doc` | When the prompt matches |
+| `guidelines/` | notes (project folder structure, decisions, knowledge with trust levels), writing-style (plain English), devcontainer, adopt-project (bring existing work into a project), integrations (GitHub / Azure DevOps, Jira / Azure Boards, Confluence, CI, Salesforce) | By task |
+| `skills/` | `clean-abap`, `abap-code-review`, `abap-cloud`, `atc-cloudification`, `abap-cloud-migration`, `sap-abap` (37 SAP cheat sheets), `sap-abap-cds`, `rap-implementation` (RAP platform facts and pitfalls), `ui5-official-guidelines` (SAP's UI5 pages), `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, `sap-api-style`, `work-tracking`, `find-information`, `support-case`, `spec-intake`, `tech-doc` | When the prompt matches |
 | `agents/` | `abap-reviewer`, `ui5-reviewer`: read-only independent reviewers | On demand (Claude Code) |
 | `hooks/` | Guards: `rm -rf`, `.env` edits, injection shapes, gitleaks before push, read-only SAP systems, transport releases (with tests) | Every tool call |
-| `scripts/` | `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `new-project.ps1`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `update-references.py` | By you |
+| `scripts/` | `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `new-project.ps1`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py` | By you |
 | `.devcontainer/` | Dev container for the kit | Reopen in Container |
-| `templates/` | Project skeleton, dev container for project repositories, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
+| `templates/` | Project skeleton (with an ADR template in `decisions/`), dev container for project repositories, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
 
 Skills load when your prompt matches their description, so they cost nothing until needed.
 
