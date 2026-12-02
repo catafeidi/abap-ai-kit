@@ -80,8 +80,9 @@ per request. Remote calls belong in a replication job or in the save sequence of
 A local copy exists to make joins and lists fast; a live call per read defeats it.
 
 **Replicating data from another system** (master data from an ERP into a BTP app, and similar):
-- **Pull is the baseline**, events only trigger a pull run: event delivery is never fully
-  guaranteed, so a periodic reconciliation stays as the fallback.
+- **Prefer pull as the baseline** and let events only trigger a pull run. Event delivery is never
+  fully guaranteed, so keep a periodic reconciliation as the fallback even in an event-driven
+  design.
 - **The source owns its fields.** For fields owned by the source, the source wins; local
   extension fields have no counterpart there and are never overwritten by a replication.
 - **One mapping place.** A reader per source and API version converts everything (fields, types,
@@ -96,8 +97,9 @@ A local copy exists to make joins and lists fast; a live call per read defeats i
 - **Deletion needs a complete read.** Delete only in a full reconciliation, only rows with an older
   run id, and only after a count check against the source proved the read complete (count again
   before the delete phase; a difference, a cancellation or a page error deletes nothing). Prefer a
-  reversible deletion flag that the next delivery resets. Deleting a local record that hangs on a
-  replicated one needs both to be marked.
+  reversible deletion flag that the next delivery resets. When local records refer to a replicated
+  record, decide what happens to them when the source deletes it (block the deletion, flag them too,
+  or delete them with it) and test that case.
 - **Duplicates in the source** (by the key in the target, after conversion): discard both rows,
   log one error per key, keep the existing target row and exclude it from the delete phase.
 - **Delta** reads rows whose change marker is newer than the watermark minus an overlap and never
