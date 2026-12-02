@@ -1,0 +1,4 @@
+# Company root certificates (*.crt) for the dev container image. They name your employer:
+# keep them out of the repository. This file keeps the folder.
+*
+!.gitignore

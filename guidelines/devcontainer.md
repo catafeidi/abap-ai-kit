@@ -78,22 +78,44 @@ Docker and the container do not. Check with
 a proxy name as issuer confirms it. Often only some sites are inspected (in one case
 `mcr.microsoft.com`, `ghcr.io` and `www.python.org`, but not GitHub or npm).
 
-1. Export the root certificate from Windows (PowerShell; replace the name with the issuer's root
-   from the check above):
+**`setup-container.ps1` does this for you.** It connects to a few of the hosts the container
+needs. If Windows builds a chain that ends in a root missing from Microsoft's public root list
+(`Cert:\LocalMachine\AuthRoot`), the company added that root: the script prints
+`company root certificate found` with its name and then:
+
+| Runtime | What the script does with the root certificate |
+|---|---|
+| `wsl` | saves it to `<kit>\local\certs\`, installs it in Ubuntu (`/usr/local/share/ca-certificates/`, `update-ca-certificates`, Docker restart) before Docker Engine is installed, and copies it to `~/ai-kit/local/certs/` |
+| `existing` | saves it to `<kit>\local\certs\` (Docker Desktop itself pulls with the Windows certificate store) |
+| `none` | nothing: no container |
+
+Every image then trusts it. The kit's `.devcontainer/Dockerfile` adds every `*.crt` from
+`local/certs/` before the features install. The project template's `Dockerfile` does the same
+from `<project>/.devcontainer/certs/`. `NODE_EXTRA_CA_CERTS` and `REQUESTS_CA_BUNDLE` point Node
+and Python at the system list.
+
+**For a project repository:** copy the `.crt` files from `<kit>/local/certs/` to
+`<project>/.devcontainer/certs/`. The template's `certs/.gitignore` keeps them out of Git. Then
+run *Rebuild Container*.
+
+**By hand** (the proxy came later, or you set up the machine without the script):
+
+1. Export the root certificate from Windows (PowerShell; replace the name with the root from the
+   check above):
    ```powershell
    $c = Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like '*CN=Zscaler Root CA*'
    "-----BEGIN CERTIFICATE-----`n" + [Convert]::ToBase64String($c.RawData, 'InsertLineBreaks') +
      "`n-----END CERTIFICATE-----" | Set-Content -Encoding ascii company-root-ca.crt
    ```
-2. Ubuntu and Docker Engine trust it: copy it to `/usr/local/share/ca-certificates/`, run
+   Or run `setup-container.ps1` again: it only adds what is missing.
+2. Ubuntu and Docker Engine: copy the file to `/usr/local/share/ca-certificates/`, run
    `sudo update-ca-certificates`, then `sudo systemctl restart docker`.
-3. The container trusts it: put it in `local/certs/` of the kit (`local/` is never committed).
-   `.devcontainer/Dockerfile` adds every `*.crt` from there to the image before the features
-   install, and `NODE_EXTRA_CA_CERTS` / `REQUESTS_CA_BUNDLE` point Node and Python at the system
-   list. Rebuild the container after adding a certificate.
+3. The container: put the file in `local/certs/` of the kit (or `.devcontainer/certs/` of the
+   project), then *Rebuild Container*. Check in the container:
+   `curl -sI https://www.python.org | head -1` answers `HTTP/2 200`.
 
 The root certificate is public, not a secret. It still names your employer, so it stays in
-`local/` and out of public repositories.
+`local/` or `.devcontainer/certs/` and out of public repositories.
 
 ## Which container
 
