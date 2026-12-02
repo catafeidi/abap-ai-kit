@@ -1,0 +1,35 @@
+// Dev container for a project repository: copy this folder to <project>/.devcontainer/.
+// The kit is cloned into the container at ~/.ai-kit on every create and wired into Claude Code,
+// Copilot and Codex. Details, SAP credentials and pitfalls: guidelines/devcontainer.md in the kit.
+{
+  "name": "<PROJECT>",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {},
+    // Node: MCP servers started through npx (ARC-1, UI5, Fiori, mcp-remote)
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    // SAP passwords: add your organisation's secret loader feature here, if it has one.
+  },
+  // Shared with the kit's own dev container: one Claude Code login for all of them.
+  "mounts": [
+    "source=claude-code-config,target=/home/vscode/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "AI_KIT_HOME": "/home/vscode/.ai-kit"
+  },
+  "remoteEnv": {
+    // Your SAP user: not a secret, set once on the host (Windows: setx SAP_USER <USER>).
+    "SAP_USER": "${localEnv:SAP_USER}",
+    // Absolute path of the workspace, for MCP configs that read files (BTP service keys)
+    "WORKSPACE_FOLDER": "${containerWorkspaceFolder}"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "ARC-1 BTP OAuth redirect", "onAutoForward": "silent" }
+  },
+  // Pin the kit to a tag or commit instead of the default branch if the project needs that.
+  "postCreateCommand": "bash -c 'if [ -d \"$HOME/.ai-kit/.git\" ]; then git -C \"$HOME/.ai-kit\" pull --ff-only; else git clone --depth 1 https://github.com/catafeidi/abap-ai-kit \"$HOME/.ai-kit\"; fi && bash \"$HOME/.ai-kit/scripts/devcontainer/post-create.sh\"'",
+  "remoteUser": "vscode"
+}

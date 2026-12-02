@@ -26,7 +26,7 @@ attention, so a change must earn its place.
 - One topic per pull request; describe what the assistant does differently afterwards.
 
 ## Good first contributions
-- `install.sh` for macOS / Linux (same steps as `install.ps1`, symlinks instead of junctions).
+- `install.sh` tested on macOS (written for both, so far run on Linux and in the dev container).
 - A tested Azure DevOps or GitLab adapter in `guidelines/integrations.md` and
   `scripts/setup-integrations.py`.
 - Before / after examples from real reviews (anonymised) in a new `examples/` folder.

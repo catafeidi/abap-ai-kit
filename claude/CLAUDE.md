@@ -1,12 +1,14 @@
 # Claude Code specifics (loaded after the kit AGENTS.md)
 
-`~/.claude/CLAUDE.md` imports the kit `AGENTS.md` and this file (written by `scripts/install.ps1`).
+`~/.claude/CLAUDE.md` imports the kit `AGENTS.md` and this file (written by `scripts/install.ps1`
+or `scripts/install.sh`).
 Everything tool-neutral belongs in `AGENTS.md`; only Claude Code mechanics go here.
 
 ## How the kit is wired into Claude Code
 
 - `~/.claude/rules`, `~/.claude/hooks`, `~/.claude/agents`, `~/.claude/templates` and each kit
-  skill under `~/.claude/skills/<name>` are directory junctions into the kit. Edit the kit, never
+  skill under `~/.claude/skills/<name>` are directory junctions (Windows) or symlinks (macOS,
+  Linux, dev container) into the kit. Edit the kit, never
   the junction target by another path, and commit in the kit repository.
 - Hooks in `hooks/` (wired in `~/.claude/settings.json`) enforce the sharp edges: `rm -rf`,
   `.env` edits, injection shapes, gitleaks before a push. A rule states intent; a hook enforces it.

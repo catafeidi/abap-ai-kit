@@ -32,6 +32,16 @@ jobs:
         run: python hooks/tests/test_sap_guard.py
       - name: gitleaks hook tests
         run: python hooks/tests/test_gitleaks_pre_push.py
+      - name: Shell scripts parse
+        run: bash -n scripts/install.sh scripts/devcontainer/post-create.sh
+      - name: install.sh in an empty home (run twice, the second run must change nothing)
+        run: |
+          export HOME=$(mktemp -d)
+          bash scripts/install.sh --with-hooks
+          test -L "$HOME/.claude/hooks" && test -f "$HOME/.claude/CLAUDE.md"
+          python -c "import json,os; s=json.load(open(os.path.expanduser('~/.claude/settings.json'))); assert len(s['hooks']['PreToolUse']) == 3, s"
+          out=$(bash scripts/install.sh --with-hooks)
+          test "$(echo "$out" | grep -v '^done\.' | wc -l)" -eq 0 || { echo "$out"; exit 1; }
 
   secrets:
     runs-on: ubuntu-latest

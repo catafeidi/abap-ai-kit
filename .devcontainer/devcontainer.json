@@ -1,0 +1,36 @@
+// Dev container for working ON the kit (and on projects kept in folders next to it).
+// For a project that is its own repository, copy templates/devcontainer/ instead.
+// Details and pitfalls: guidelines/devcontainer.md
+{
+  "name": "ABAP AI Kit",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {},
+    // Node: MCP servers started through npx (ARC-1, UI5, Fiori, mcp-remote)
+    "ghcr.io/devcontainers/features/node:1": { "version": "lts" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // Claude Code login, settings and the kit links survive rebuilds. The volume name is global in
+  // Docker, so every dev container that uses it shares one login (intended).
+  "mounts": [
+    "source=claude-code-config,target=/home/vscode/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "AI_KIT_HOME": "/home/vscode/.ai-kit"
+  },
+  "remoteEnv": {
+    // Your SAP user: not a secret, set once on the host (Windows: setx SAP_USER <USER>).
+    // Folder in WSL: also setx WSLENV "SAP_USER/u" (see guidelines/devcontainer.md).
+    "SAP_USER": "${localEnv:SAP_USER}",
+    // Absolute path of the workspace, for MCP configs that read files (BTP service keys)
+    "WORKSPACE_FOLDER": "${containerWorkspaceFolder}"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "ARC-1 BTP OAuth redirect", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "bash scripts/devcontainer/post-create.sh",
+  "remoteUser": "vscode"
+}

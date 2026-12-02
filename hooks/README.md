@@ -10,16 +10,18 @@ model's habits and loses under load; a hook runs every time.
 | `injection-guard.py` | PreToolUse / Bash | ask-confirm on the four injection/exfil shapes (remote-pipe-to-shell, remote-pipe-to-interpreter, inline `ANTHROPIC_BASE_URL`, secret-source + outbound-sink) |
 | `block-env-edits.py` | PreToolUse / Edit\|Write | hard-deny edits to `.env` files, exempting `.env.example`/`.template`/`.sample` |
 | `gitleaks-pre-push.py` | PreToolUse / Bash | run gitleaks on the commits being pushed; deny on a finding, ask if gitleaks is missing or on a force push; uses `gitleaks-sap.toml` (default rules + narrow SAP allowlists such as archive keys) unless the repository has its own `.gitleaks.toml` or `GITLEAKS_CONFIG` is set |
-| `sap-guard.py` | PreToolUse / `mcp__.*` and Bash | SAP systems: deny edit/create/delete on systems a project marks read-only in `<project>/.claude/sap-guard.json` (vsp `SAP` tool and ADT MCP destinations), ask on RFC calls there; ask on every transport release (release FMs, ADT release tools, `*_release.py`). Tests: `python hooks/tests/test_sap_guard.py` |
+| `sap-guard.py` | PreToolUse / `mcp__.*` and Bash | SAP systems: deny edit/create/delete on systems a project marks read-only in `<project>/.claude/sap-guard.json` (vsp `SAP` tool and ADT MCP destinations, tools with an `action` field such as ARC-1's `SAPTransport` / `SAPManage` / `SAPGit`), ask on RFC calls and trace changes there; ask on every transport release and abapGit push (release FMs, ADT release tools, `action: release`, `*_release.py`). Tests: `python hooks/tests/test_sap_guard.py` |
 
 Shell guards are wired on `Bash|PowerShell`: both shell tools reach the same commands.
 Tests: `python hooks/tests/test_sap_guard.py`, `python hooks/tests/test_gitleaks_pre_push.py`.
 
 ## Wiring
 
-`scripts/install.ps1` links this folder to `~/.claude/hooks`. Once per machine, merge the
-`hooks` block of [`templates/settings.example.json`](../templates/settings.example.json) into
-`~/.claude/settings.json` (use `python`, not `python3`, on Windows). The shape of one entry:
+`scripts/install.ps1` (Windows) or `scripts/install.sh` (macOS, Linux) links this folder to
+`~/.claude/hooks`. Once per machine, merge the `hooks` block of
+[`templates/settings.example.json`](../templates/settings.example.json) into
+`~/.claude/settings.json` (use `python`, not `python3`, on Windows). `install.sh --with-hooks`
+does this merge for you (with `python3`); the dev container runs it on create. The shape of one entry:
 
 ```json
 "PreToolUse": [
