@@ -65,8 +65,10 @@ open a new terminal, restart Claude Code.
 
 [ARC-1](https://www.npmjs.com/package/arc-1) is an ADT-based MCP server started through `npx`. It
 runs in the container (ADT for VS Code's MCP server runs inside the VS Code extension:
-`guidelines/abap/adt-vscode-setup.md`). Project-scoped, in `<project>/.mcp.json`; pin the version
-and pin it again only after reading the release notes:
+`guidelines/abap/adt-vscode-setup.md`). Project-scoped, in `<project>/.mcp.json`. Pin the version.
+Change the pin only after you read the
+[annotated release notes](https://docs.arc-1-mcp.com/release-notes/): their **Action** column says
+what to do for each change. The changelog lists only pull requests.
 
 ```json
 {
@@ -74,7 +76,7 @@ and pin it again only after reading the release notes:
     "sap-dev": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-1@1.9.0"],
+      "args": ["-y", "arc-1@1.11.0"],
       "env": {
         "SAP_URL": "https://<host>:<port>",
         "SAP_CLIENT": "100",
@@ -88,7 +90,7 @@ and pin it again only after reading the release notes:
     "sap-btp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-1@1.9.0"],
+      "args": ["-y", "arc-1@1.11.0"],
       "env": {
         "SAP_SYSTEM_TYPE": "btp",
         "SAP_BTP_SERVICE_KEY_FILE": "${WORKSPACE_FOLDER:-.}/.credentials/<SYS>.json",
@@ -112,6 +114,16 @@ and pin it again only after reading the release notes:
   *and* list the server in `<project>/.claude/sap-guard.json`
   (`{"read_only_servers": ["sap-qas"]}`). The kit hook `sap-guard.py` then denies write actions of
   ARC-1's tools there and asks before every transport release or abapGit push on any system.
+- **Use 1.11.0 or later.** 1.11.0 fixes a security issue (GHSA-r7hv-jxhp-8xh8): a crafted dump or
+  trace id in `SAPDiagnose` could reach other ADT paths on the SAP system. Since 1.10.0, `npx`
+  needs Node 22.23.4+, 24.22.1+ or 26.12.1+ on those major versions (`node --version`). The
+  containers install the current LTS. After an upgrade, reconnect the server so that the client
+  loads the new tool list.
+- **New write actions come with new versions.** 1.11.0 added `SAPWrite` actions `edit_content`
+  (replaces one text match in a program, include or table) and `generate` (runs SAP's RAP service
+  generator; try `dryRun=true` first). Denying `SAPWrite.update` in `SAP_DENY_ACTIONS` does not
+  deny `edit_content`. `sap-guard.py` matches the action by its words, so it blocks both on
+  read-only servers. If you keep your own deny list, check it after every upgrade.
 - **The service key path must be absolute.** ARC-1 reads the file relative to the working folder of
   the MCP process; `WORKSPACE_FOLDER` is set by both dev container templates. Outside a container
   the fallback `.` applies and Claude Code must be started in the project root.

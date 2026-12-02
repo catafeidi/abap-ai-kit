@@ -56,6 +56,11 @@ CASES = [  # (project, tool, input, expected decision; None = allowed)
     (PROJECT, "mcp__sap-ref__SAPManage", {"action": "flp_add_tile_to_group"}, "deny"),
     (PROJECT, "mcp__sap-ref__SAPManage", {"action": "set_api_state", "name": "ZX"}, "deny"),
     (PROJECT, "mcp__sap-ref__SAPWrite", {"action": "edit_method", "name": "ZCL_X"}, "deny"),
+    (PROJECT, "mcp__sap-ref__SAPWrite", {"action": "edit_content", "name": "ZX"}, "deny"),   # ARC-1 1.11
+    (PROJECT, "mcp__sap-ref__SAPWrite", {"action": "generate", "dryRun": True}, "deny"),    # ARC-1 1.11
+    (PROJECT, "mcp__sap-dev__SAPWrite", {"action": "edit_content", "name": "ZX"}, None),
+    (PROJECT, "mcp__sap-ref__SAPTransport", {"action": "create", "requestType": "W"}, "deny"),
+    (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "dumps"}, None),
     (PROJECT, "mcp__sap-ref__SAPActivate", {"action": "publish_srvb", "name": "ZX"}, "deny"),
     (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "atc", "name": "ZCL_X"}, None),
     (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "apply_quickfix", "name": "ZCL_X"}, None),
