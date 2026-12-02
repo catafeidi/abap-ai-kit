@@ -27,11 +27,16 @@ jobs:
           git config --global user.name ci
           git config --global user.email ci@example.invalid
       - name: Python scripts compile
-        run: python -m py_compile hooks/*.py hooks/tests/*.py scripts/*.py scripts/abap/*.py scripts/adt-vscode/*.py
+        run: python -m py_compile hooks/*.py hooks/tests/*.py scripts/*.py scripts/abap/*.py scripts/adt-vscode/*.py scripts/docs/*.py
       - name: sap-guard tests
         run: python hooks/tests/test_sap_guard.py
       - name: gitleaks hook tests
         run: python hooks/tests/test_gitleaks_pre_push.py
+      - name: Links and paths in the kit's own Markdown (vendored references skipped)
+        run: >
+          python scripts/docs/check_links.py . --skip skills/sap- skills/sapui5
+          skills/ui5-official-guidelines/reference skills/clean-abap/reference
+          skills/abap-code-review/reference
       - name: Shell scripts parse
         run: bash -n scripts/install.sh scripts/devcontainer/post-create.sh
       - name: install.sh in an empty home (run twice, the second run must change nothing)

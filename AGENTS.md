@@ -44,10 +44,12 @@ relative to the kit root.
 | When you are... | Read |
 |---|---|
 | Writing or changing ABAP | `guidelines/abap/development.md` (its **definition of done is mandatory**: unit tests with test doubles, checks green, independent review), then `guidelines/abap/clean-abap.md` |
+| Writing RAP / EML (behavior definitions, handlers, savers, draft, Fiori Elements messages, RAP tests) | `guidelines/abap/rap.md`; platform facts and error messages in skill `rap-implementation` |
 | Setting up linting for an ABAP repository | `templates/abaplint/` (syntax 7.40, ABAP Cloud, Clean ABAP + GitHub workflow) |
 | Reviewing ABAP (diff, transport, PR) | `guidelines/abap/code-review.md` |
 | Writing ABAP Unit tests | `guidelines/abap/unit-testing.md` |
 | Designing classes, layers, patterns (any ABAP project) | `guidelines/abap/architecture.md` |
+| Naming objects, packages, namespaces (ABAP Cloud / RAP) | `guidelines/abap/naming.md` |
 | Entry points, dynamic SQL, authority checks, files, HTTP output | `guidelines/abap/security.md` |
 | ABAP Cloud, clean core, RAP: **cloud first** wherever the system allows it (BTP, S/4HANA Cloud, S/4HANA 2022+), cloud-ready Standard ABAP on older releases; the project `AGENTS.md` can fix it per package | `guidelines/abap/abap-cloud.md`; check every SAP object with `scripts/abap/released-api.py <OBJECT>`; skills `abap-cloud`, `atc-cloudification`, `abap-cloud-migration` |
 | Where the kit's best practices come from, refreshing them | `SOURCES.md`; `scripts/update-references.py` |
@@ -59,11 +61,13 @@ relative to the kit root.
 | Setting up SAP access on a machine (ADT for VS Code, MCP for Claude / Copilot) | `guidelines/abap/adt-vscode-setup.md` (steps marked AUTO / MANUAL; script `scripts/adt-vscode/setup_adt_vscode.py`) |
 | Setting up a dev container, SAP access from a container (ARC-1), SAP user and passwords there | `guidelines/devcontainer.md`; templates in `.devcontainer/` and `templates/devcontainer/` |
 | Keeping project notes, cases, features, bugs | `guidelines/notes.md` |
+| Recording a decision of the project (ADR) | `templates/project/decisions/` (template and when to write a new ADR or an amendment); `rules/decision-making.md` |
+| Writing documentation, ADRs or tickets that other people read | `guidelines/writing-style.md` (plain English); check with `scripts/docs/plain_english.py`, links with `scripts/docs/check_links.py` |
 | Bringing an existing folder (notes, sources, MCP servers, skills, assistant memory) into a kit project | `guidelines/adopt-project.md` |
 | Tickets, branches, pull requests, CI, wiki, CRM of a project | `guidelines/integrations.md` + the project's `integrations.json`; skills `work-tracking`, `find-information`, `support-case`; check a machine with `scripts/setup-integrations.py --project <folder>` |
 
 Skills in `skills/` (SKILL.md format) hold the long references: `clean-abap` (full SAP Clean ABAP
-guide), `abap-code-review`, `sap-abap` (cheat sheets: `references/cheat-sheets/INDEX.md`),
+guide), `abap-code-review`, `rap-implementation` (RAP platform facts and pitfalls, error messages word for word), `sap-abap` (cheat sheets: `references/cheat-sheets/INDEX.md`),
 `sap-abap-cds`, `sap-api-style`, `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, and the workflow skills `work-tracking`,
 `find-information`, `support-case`, `tech-doc` (as-built documentation, built to .docx) and `spec-intake` (Word specification to Markdown,
 without struck-through text, with the reviewers' comments).
