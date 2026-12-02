@@ -5,8 +5,9 @@
 # folder the image is the plain base image. Details: guidelines/devcontainer.md
 FROM mcr.microsoft.com/devcontainers/base:ubuntu
 
-# The Dockerfile is listed as a source so that COPY never fails when local/certs/ does not exist.
-COPY .devcontainer/Dockerfile local/cert[s]/ /tmp/company-ca/
+# loca[l] is a wildcard, so that a missing local/ is no error; the Dockerfile is listed so that
+# COPY always has a source. .dockerignore lets only local/certs/ through.
+COPY .devcontainer/Dockerfile loca[l] /tmp/company-ca/
 RUN find /tmp/company-ca -name '*.crt' -exec cp {} /usr/local/share/ca-certificates/ \; \
     && update-ca-certificates \
     && rm -rf /tmp/company-ca

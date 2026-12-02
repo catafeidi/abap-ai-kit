@@ -2,4 +2,4 @@
 # Send only what the image needs.
 *
 !.devcontainer/Dockerfile
-!local/certs/
+!local/certs/*.crt
