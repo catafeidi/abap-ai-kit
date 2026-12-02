@@ -1,0 +1,5 @@
+# Build context of .devcontainer/Dockerfile is the kit root, which also holds project folders.
+# Send only what the image needs.
+*
+!.devcontainer/Dockerfile
+!local/certs/

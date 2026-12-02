@@ -68,6 +68,33 @@ WSL2 notes:
   networking: `[wsl2]` and `networkingMode=mirrored` in `%UserProfile%\.wslconfig`, then
   `wsl --shutdown`.
 
+## Company proxy that inspects TLS
+
+Symptom: `docker pull` or the first build fails with `x509: certificate signed by unknown
+authority` (or "unable to get local issuer certificate"). The company proxy (Zscaler, Netskope,
+Palo Alto, ...) re-signs HTTPS traffic with its own root certificate. Windows trusts it; Ubuntu,
+Docker and the container do not. Check with
+`echo | openssl s_client -connect mcr.microsoft.com:443 2>/dev/null | openssl x509 -noout -issuer`:
+a proxy name as issuer confirms it. Often only some sites are inspected (in one case
+`mcr.microsoft.com`, `ghcr.io` and `www.python.org`, but not GitHub or npm).
+
+1. Export the root certificate from Windows (PowerShell; replace the name with the issuer's root
+   from the check above):
+   ```powershell
+   $c = Get-ChildItem Cert:\LocalMachine\Root | Where-Object Subject -like '*CN=Zscaler Root CA*'
+   "-----BEGIN CERTIFICATE-----`n" + [Convert]::ToBase64String($c.RawData, 'InsertLineBreaks') +
+     "`n-----END CERTIFICATE-----" | Set-Content -Encoding ascii company-root-ca.crt
+   ```
+2. Ubuntu and Docker Engine trust it: copy it to `/usr/local/share/ca-certificates/`, run
+   `sudo update-ca-certificates`, then `sudo systemctl restart docker`.
+3. The container trusts it: put it in `local/certs/` of the kit (`local/` is never committed).
+   `.devcontainer/Dockerfile` adds every `*.crt` from there to the image before the features
+   install, and `NODE_EXTRA_CA_CERTS` / `REQUESTS_CA_BUNDLE` point Node and Python at the system
+   list. Rebuild the container after adding a certificate.
+
+The root certificate is public, not a secret. It still names your employer, so it stays in
+`local/` and out of public repositories.
+
 ## Which container
 
 | You work on | Use | The kit is |
