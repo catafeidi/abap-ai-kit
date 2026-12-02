@@ -33,6 +33,11 @@ show the user the [MANUAL] lines of the output, and stop at the password: never 
   is global in VS Code, not per destination), `readOnlyDestinations` (id prefixes the AI must
   not change, enforced by the hook).
 
+## In a dev container
+The official server runs inside the VS Code extension. For an MCP server that runs in the
+container itself (and for SAP BTP ABAP environment with a service key), use ARC-1:
+`guidelines/devcontainer.md`.
+
 ## What stays with vsp (or another ADT HTTP client)
 Table reads, RFC calls, reports, where-used and source grep, until the official server has them.
 Configure those servers per project, passwords from environment variables, and list read-only

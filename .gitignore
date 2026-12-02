@@ -16,6 +16,7 @@
 !/SOURCES.json
 !/AGENTS.md
 !/.github/
+!/.devcontainer/
 !/claude/
 !/rules/
 !/guidelines/

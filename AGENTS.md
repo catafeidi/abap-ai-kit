@@ -5,7 +5,7 @@ meant for any AI coding assistant (Claude Code, GitHub Copilot, Codex, Cursor, .
 It is short on purpose: a contract and an index. Details live in the files it points to.
 
 **Kit root:** the folder that holds this file. Its path is in the environment variable
-`AI_KIT_HOME` (set by `scripts/install.ps1`; it can differ per machine). Relative paths below are
+`AI_KIT_HOME` (set by `scripts/install.ps1` or `scripts/install.sh`; it can differ per machine). Relative paths below are
 relative to the kit root.
 
 ## Who I am and how I work
@@ -18,6 +18,7 @@ relative to the kit root.
 ## Hard defaults (everywhere)
 
 - Windows 11. PowerShell is the primary shell, Git Bash is available, Python is `python` (3.11).
+  In the kit's dev container (Linux): bash, Python is `python3`, the kit is at `~/.ai-kit`.
 - No force push. No `rm -rf`; delete specific paths. Ask before anything public-facing,
   irreversible, or that spends money.
 - Secrets never go into files, commits, prompts or permission rules. SAP passwords live in
@@ -56,6 +57,7 @@ relative to the kit root.
 | Tiles, target mappings, catalogs, spaces / pages, business roles | `guidelines/ui5/launchpad.md` |
 | Setting up Fiori / UI5 development on a machine (VS Code extensions, UI5 and Fiori MCP servers) | `scripts/setup-fiori.py --project <folder>` |
 | Setting up SAP access on a machine (ADT for VS Code, MCP for Claude / Copilot) | `guidelines/abap/adt-vscode-setup.md` (steps marked AUTO / MANUAL; script `scripts/adt-vscode/setup_adt_vscode.py`) |
+| Setting up a dev container, SAP access from a container (ARC-1), SAP user and passwords there | `guidelines/devcontainer.md`; templates in `.devcontainer/` and `templates/devcontainer/` |
 | Keeping project notes, cases, features, bugs | `guidelines/notes.md` |
 | Bringing an existing folder (notes, sources, MCP servers, skills, assistant memory) into a kit project | `guidelines/adopt-project.md` |
 | Tickets, branches, pull requests, CI, wiki, CRM of a project | `guidelines/integrations.md` + the project's `integrations.json`; skills `work-tracking`, `find-information`, `support-case`; check a machine with `scripts/setup-integrations.py --project <folder>` |

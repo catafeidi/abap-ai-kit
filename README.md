@@ -130,6 +130,25 @@ instructions for GitHub Copilot (`~/.copilot`, VS Code user prompt files) and Co
 block of `templates/settings.example.json` into `~/.claude/settings.json` once. Needs Python 3 as
 `python`.
 
+## Quickstart (macOS / Linux)
+
+```bash
+git clone https://github.com/catafeidi/abap-ai-kit ~/ai-kit
+bash ~/ai-kit/scripts/install.sh --dry-run      # shows what it changes
+bash ~/ai-kit/scripts/install.sh --with-hooks
+```
+
+Same layout as `install.ps1`, with symlinks instead of junctions; `--with-hooks` also merges the
+kit hooks into `~/.claude/settings.json` (existing settings kept, file backed up). Needs Python 3.
+
+## Quickstart (dev container)
+
+Open the kit folder in VS Code and run *Dev Containers: Reopen in Container*: Python, Node,
+Claude Code and gitleaks are installed and the kit is wired in, hooks included. For a project that
+is its own repository, copy `templates/devcontainer/` to `<project>/.devcontainer/`: the kit is
+cloned into the container on create. SAP user, passwords, ARC-1 as an MCP server that runs in the
+container, and the pitfalls: `guidelines/devcontainer.md`.
+
 ## Quickstart from your AI chat (you already work with an assistant)
 
 Paste one of these into **Claude Code** or **GitHub Copilot Chat in Agent mode** (both run commands
@@ -184,8 +203,9 @@ project `AGENTS.md`, its MCP servers and its notes.
 | `skills/` | `clean-abap`, `abap-code-review`, `abap-cloud`, `atc-cloudification`, `abap-cloud-migration`, `sap-abap` (37 SAP cheat sheets), `sap-abap-cds`, `ui5-official-guidelines` (SAP's UI5 pages), `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, `sap-api-style`, `work-tracking`, `find-information`, `support-case`, `spec-intake`, `tech-doc` | When the prompt matches |
 | `agents/` | `abap-reviewer`, `ui5-reviewer`: read-only independent reviewers | On demand (Claude Code) |
 | `hooks/` | Guards: `rm -rf`, `.env` edits, injection shapes, gitleaks before push, read-only SAP systems, transport releases (with tests) | Every tool call |
-| `scripts/` | `install.ps1`, `new-project.ps1`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `update-references.py` | By you |
-| `templates/` | Project skeleton, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
+| `scripts/` | `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `new-project.ps1`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `update-references.py` | By you |
+| `.devcontainer/` | Dev container for the kit | Reopen in Container |
+| `templates/` | Project skeleton, dev container for project repositories, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
 
 Skills load when your prompt matches their description, so they cost nothing until needed.
 
@@ -204,7 +224,7 @@ file. Details and commands: `guidelines/integrations.md`; check a machine with
 | CI | GitHub Actions, Azure Pipelines | `gh`, Azure DevOps MCP / `az pipelines` |
 | Test management | Azure Test Plans | Azure DevOps MCP |
 | Support cases (CRM) | Salesforce | `sf` CLI |
-| SAP systems | ADT for VS Code and its MCP server, or an ADT-based MCP server such as vsp | `guidelines/abap/adt-vscode-setup.md`; `sap-guard.py` blocks writes to read-only systems |
+| SAP systems | ADT for VS Code and its MCP server, or an ADT-based MCP server such as ARC-1 or vsp | `guidelines/abap/adt-vscode-setup.md`, `guidelines/devcontainer.md` (ARC-1); `sap-guard.py` blocks writes to read-only systems |
 
 Not built yet: Zephyr / Xray test management in Jira, SAP Cloud ALM, ServiceNow. Contributions
 welcome (`CONTRIBUTING.md`).
@@ -218,12 +238,12 @@ a project can fix the language version per package.
 
 Personal settings go into `<kit>\local\` (ignored by Git): `identity.md` (who you are, your
 language; loaded after `AGENTS.md`), `skills/` (your own skills), `gitleaks-internal.toml` (names of
-your employer and customers, so they can never be pushed). `install.ps1` picks them up.
+your employer and customers, so they can never be pushed). `install.ps1` and `install.sh` pick them up.
 
 ## Contributing
 
 Ideas, fixes and new skills are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Good first
-contributions: a macOS / Linux `install.sh`, a tested Azure DevOps or GitLab adapter,
+contributions: a tested Azure DevOps or GitLab adapter,
 before/after examples from real reviews.
 
 ## Licence
