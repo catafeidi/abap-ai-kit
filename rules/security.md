@@ -34,6 +34,11 @@
   commits, pull requests, comments or documents. Enforced by
   `hooks/publish-guard.py` and `"attribution": { "commit": "", "pr": "" }` in
   `~/.claude/settings.json`.
+- **Commits carry the user's identity.** Before the first commit in a repository,
+  check `git config user.name` / `user.email`: they must be the user's own (personal
+  repository: the user's personal identity; company repository: the company identity
+  used there before). Never commit as a placeholder ("John Doe"), as "Claude" or
+  under any AI name, and never change the identity on your own; if it is wrong, ask.
 
 ## The real threat is injection, not fat-fingering
 
