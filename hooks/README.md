@@ -11,9 +11,10 @@ model's habits and loses under load; a hook runs every time.
 | `block-env-edits.py` | PreToolUse / Edit\|Write | hard-deny edits to `.env` files, exempting `.env.example`/`.template`/`.sample` |
 | `gitleaks-pre-push.py` | PreToolUse / Bash | run gitleaks on the commits being pushed; deny on a finding, ask if gitleaks is missing or on a force push; uses `gitleaks-sap.toml` (default rules + narrow SAP allowlists such as archive keys) unless the repository has its own `.gitleaks.toml` or `GITLEAKS_CONFIG` is set |
 | `sap-guard.py` | PreToolUse / `mcp__.*` and Bash | SAP systems: deny edit/create/delete on systems a project marks read-only in `<project>/.claude/sap-guard.json` (vsp `SAP` tool and ADT MCP destinations, tools with an `action` field such as ARC-1's `SAPTransport` / `SAPManage` / `SAPGit`), ask on RFC calls and trace changes there; ask on every transport release and abapGit push (release FMs, ADT release tools, `action: release`, `*_release.py`). Tests: `python hooks/tests/test_sap_guard.py` |
+| `publish-guard.py` | PreToolUse / Bash\|PowerShell and `mcp__.*` | deny AI attribution ("Generated with Claude Code", "Co-Authored-By: Claude") in commits, pull requests, comments and other writes; ask-confirm every publishing call (pull request create/update, comments, wiki pages, work item writes, messages, mail) so the exact text is approved first. Pair it with `"attribution": { "commit": "", "pr": "" }` in `~/.claude/settings.json` (in the template; `install.sh --with-hooks` merges only the hooks). Tests: `python hooks/tests/test_publish_guard.py` |
 
 Shell guards are wired on `Bash|PowerShell`: both shell tools reach the same commands.
-Tests: `python hooks/tests/test_sap_guard.py`, `python hooks/tests/test_gitleaks_pre_push.py`.
+Tests: `python hooks/tests/test_sap_guard.py`, `python hooks/tests/test_gitleaks_pre_push.py`, `python hooks/tests/test_publish_guard.py`.
 
 ## Wiring
 

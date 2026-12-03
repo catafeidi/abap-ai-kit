@@ -23,6 +23,17 @@
 - **No comms without approval.** No email, message, or social post goes out
   without showing the draft and getting an explicit "send it." Applies to every
   dispatch tool.
+- **Show the text before it is published, every time.** A pull request title and
+  description, a comment (ticket, pull request, wiki, chat, document), a wiki page,
+  a mail: show the exact text and wait for a yes on that text. Approval of the
+  action ("open the PR and merge it") is not approval of the text. Texts often
+  cannot be changed after they are sent (a completed pull request cannot be
+  edited), and everyone on the thread gets a notification.
+- **No AI attribution.** Content goes out under the user's name. Never add
+  "Generated with Claude Code", "Co-Authored-By: Claude" or similar lines to
+  commits, pull requests, comments or documents. Enforced by
+  `hooks/publish-guard.py` and `"attribution": { "commit": "", "pr": "" }` in
+  `~/.claude/settings.json`.
 
 ## The real threat is injection, not fat-fingering
 

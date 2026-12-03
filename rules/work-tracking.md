@@ -12,6 +12,9 @@ The project config and its own skills give the IDs, templates and exceptions.
   before commenting (comments often cannot be deleted). Never invent a ticket key or an ID.
 - **Every external write is confirmed** (create, edit, comment, transition, page publish, pull
   request), unless the user said to proceed for that item. Draft first, show it, then send.
+  Any text that others will read (pull request description, comment, page) is shown word for
+  word and approved before it is sent, even when the user already approved the action. No AI
+  attribution lines (see `rules/security.md`).
 - **Keep the ticket in step with the work:** read it at the start of a task, compare it with what
   was built at the end, and report plainly: done / partly done / needs changing / decision needed.
   Close only with the user's agreement and the evidence the acceptance criteria ask for.
