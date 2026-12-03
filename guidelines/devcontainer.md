@@ -240,6 +240,17 @@ what to do for each change. The changelog lists only pull requests.
   team decided otherwise, knowing that everyone with access to the repository then has it.
 - **Self-signed certificates**: point `NODE_EXTRA_CA_CERTS` at the company CA file in the server's
   `env` instead of switching certificate checks off.
+- **Windows without a container: start ARC-1 through a launcher.** A `${SAP_PASSWORD_...}` reference in
+  `.mcp.json` is resolved from the environment of the Claude Code process, which inherits it from the
+  terminal host. A host started before the variable was set never sees it, and the server logs on with
+  an empty password (HTTP 401). `templates/arc1/arc1.cmd` reads the password from `HKCU\Environment`
+  when the server starts: set `"command"` to the launcher, put the variable *name* in
+  `ARC1_PASSWORD_VAR` and leave `SAP_PASSWORD` out of `.mcp.json`.
+- **Moving from another ADT MCP server to ARC-1:** keep the server names, so that
+  `.claude/sap-guard.json` and the project notes stay valid. The tool names change (`SAPRead`,
+  `SAPQuery`, `SAPWrite`, `SAPTransport`, ...): permission rules for the old tool names no longer
+  match. Keep the old `.mcp.json` as a backup until the new servers have worked for a while. Test
+  the logon of every system with the CLI first (`arc1 search Z*` with the same environment).
 - `sap-docs` is a community MCP server that searches SAP Help, the ABAP keyword documentation and
   SAP community content: the first place to look before guessing an SAP fact.
 
