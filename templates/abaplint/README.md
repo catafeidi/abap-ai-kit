@@ -15,8 +15,8 @@ and set `syntax.errorNamespace` to your namespace (default here: `Z`, `Y` and lo
 **Pick the syntax config of the lowest release the code must run on**: in the workflow, set
 `SYNTAX_CONFIG` and `SYNTAX_LABEL` in the `env` of the `syntax` job (the annotations then name the
 right release). Set `syntax.version` in `abaplint-clean.json` to the same release, otherwise the
-Clean ABAP rules do not parse the newer statements. Checked with `@abaplint/cli` 2.120.67 and
-2.120.90 (same results):
+Clean ABAP rules do not parse the newer statements. Checked with `@abaplint/cli` 2.120.67, 2.120.90
+and 2.120.135 (same results; 2.120.135 needs Node 22 or later):
 
 | Statement (first release) | 7.40 SP08 config | 7.50 config | 7.52 config |
 |---|---|---|---|

@@ -210,7 +210,7 @@ what to do for each change. The changelog lists only pull requests.
     "sap-docs": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "mcp-remote@0.16.6", "https://mcp-sap-docs.marianzeis.de/mcp"]
+      "args": ["-y", "mcp-remote@0.17.4", "https://mcp-sap-docs.marianzeis.de/mcp"]
     },
     "rosa": {
       "type": "stdio",
