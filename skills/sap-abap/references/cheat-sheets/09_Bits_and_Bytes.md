@@ -178,4 +178,4 @@ the data type assigned to the literal. In the preceding example,
 `text` can be replaced by a literal `'27'` yielding
 the same results.
 
-
+

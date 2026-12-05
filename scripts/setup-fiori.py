@@ -30,8 +30,8 @@ EXTENSIONS = {
                                                'service modeler, UI5 Language Assistant, Connection Manager)',
     'SAPSE.vscode-cds': 'SAP CDS Language Support (CAP and annotations)',
 }
-UI5_MCP = '@ui5/mcp-server@0.3.2'
-FIORI_MCP = '@sap-ux/fiori-mcp-server@1.15.14'
+UI5_MCP = '@ui5/mcp-server@0.3.3'
+FIORI_MCP = '@sap-ux/fiori-mcp-server@1.18.7'
 MIN_NODE = (22, 9)  # Fiori MCP server: node >=22; UI5 MCP server: ^20.17 || >=22.9
 MANAGED = ('type', 'command', 'args', 'timeout')  # the keys this script owns in a server entry
 WINDOWS = os.name == 'nt'

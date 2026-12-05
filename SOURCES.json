@@ -32,13 +32,13 @@
           "to": "skills/sap-abap/references/clean-abap/LICENSE-CC-BY-3.0.txt"
         }
       ],
-      "updated": "2026-10-28"
+      "updated": "2026-12-05"
     },
     {
       "name": "abap-cheat-sheets",
       "repo": "https://github.com/SAP-samples/abap-cheat-sheets",
       "license": "Apache-2.0",
-      "ref": "7955c9146066ccd61171e6b5a81b511decad980a",
+      "ref": "5e3abfa2cbe586bdadcabc42d36d2fb7bc8cc50f",
       "dirs": [
         {
           "from": "",
@@ -46,7 +46,7 @@
           "pattern": "^[0-9]{2}_.*\\.md$"
         }
       ],
-      "updated": "2026-10-28",
+      "updated": "2026-12-05",
       "files": [
         {
           "from": "LICENSE",
@@ -80,7 +80,8 @@
           "from": "plugins/sap-api-style/skills/sap-api-style",
           "to": "skills/sap-api-style",
           "keep": [
-            "LICENSE"
+            "LICENSE",
+            "references/quality-processes.md"
           ]
         },
         {
@@ -119,13 +120,13 @@
           ]
         }
       ],
-      "updated": "2026-10-28"
+      "updated": "2026-12-05"
     },
     {
       "name": "abap-skills",
       "repo": "https://github.com/likweitan/abap-skills",
       "license": "MIT",
-      "ref": "b034758c2acf0759cd0f6947b3d78e8c28a77c9d",
+      "ref": "36e4f6634156ffe969d56856ab838c083ede0d70",
       "dirs": [
         {
           "from": "skills/abap-cloud",
@@ -149,7 +150,7 @@
           ]
         }
       ],
-      "updated": "2026-10-28"
+      "updated": "2026-12-05"
     },
     {
       "name": "ui5-docs",
@@ -210,7 +211,7 @@
           "to": "skills/ui5-official-guidelines/reference/test-starter-concept-and-setup.md"
         }
       ],
-      "updated": "2026-10-28"
+      "updated": "2026-12-05"
     }
   ]
 }
