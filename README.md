@@ -48,6 +48,10 @@ licences and pinned commits: `SOURCES.md`, `THIRD-PARTY-NOTICES.md`, `SOURCES.js
 | UI5 / Fiori | [UI5 official documentation](https://github.com/UI5/docs) (CC-BY-SA-4.0): best practices, performance checklist, CSP, security, accessibility, testing, vendored; [UI5 MCP server](https://github.com/UI5/mcp-server) and [Fiori MCP server](https://github.com/SAP/open-ux-tools/tree/main/packages/fiori-mcp-server), [UI5 linter](https://github.com/UI5/linter); [Fiori elements feature showcase](https://github.com/SAP-samples/abap-platform-fiori-feature-showcase); [Fiori design guidelines](https://experience.sap.com/fiori-design-web/) |
 
 `python scripts/update-references.py` shows what changed upstream; `--apply` takes it.
+`python scripts/check-updates.py` reports that and every pinned version that is behind (MCP servers,
+abaplint CLI, gitleaks, GitHub Actions). The weekly `check-updates` workflow keeps one issue,
+"Upstream updates for the kit", open while something is behind. Nothing updates itself: ask the
+assistant to work through the issue; it reads the release notes and proposes a pull request.
 
 ## What changes when the kit is installed
 
@@ -239,7 +243,7 @@ project `AGENTS.md`, its MCP servers and its notes.
 | `skills/` | `clean-abap`, `abap-code-review`, `abap-cloud`, `atc-cloudification`, `abap-cloud-migration`, `sap-abap` (37 SAP cheat sheets), `sap-abap-cds`, `rap-implementation` (RAP platform facts and pitfalls), `ui5-official-guidelines` (SAP's UI5 pages), `sapui5*`, `sap-fiori-tools`, `sap-cap-capire`, `sap-api-style`, `work-tracking`, `find-information`, `support-case`, `spec-intake`, `tech-doc` | When the prompt matches |
 | `agents/` | `abap-reviewer`, `ui5-reviewer`: read-only independent reviewers | On demand (Claude Code) |
 | `hooks/` | Guards: `rm -rf`, `.env` edits, injection shapes, gitleaks before push, read-only SAP systems, transport releases (with tests) | Every tool call |
-| `scripts/` | `setup-container.ps1`, `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `devcontainer/wsl-docker.sh`, `new-project.ps1`, `new-project.sh`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py` | By you |
+| `scripts/` | `setup-container.ps1`, `install.ps1`, `install.sh`, `devcontainer/post-create.sh`, `devcontainer/wsl-docker.sh`, `new-project.ps1`, `new-project.sh`, `adt-vscode/setup_adt_vscode.py`, `setup-fiori.py`, `setup-integrations.py`, `abap/released-api.py`, `docs/docx_to_md.py`, `docs/md_to_docx.py`, `docs/check_links.py`, `docs/plain_english.py`, `update-references.py`, `check-updates.py` | By you |
 | `.devcontainer/` | Dev container for the kit | Reopen in Container |
 | `templates/` | Project skeleton (with an ADR template in `decisions/`), dev container for project repositories, abaplint configs (7.40, ABAP Cloud, Clean ABAP + GitHub workflow), settings example | By scripts |
 

@@ -1,0 +1,46 @@
+# Weekly: which vendored material and pinned versions of the kit are behind upstream.
+# Keeps one issue open while something is behind, with the report as its body; closes it when
+# everything is current. Nothing in the kit is changed: updates go through a pull request after
+# the release notes were read (scripts/check-updates.py).
+name: check-updates
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"   # Mondays 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Check upstream
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/check-updates.py --output report.md
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATES: ${{ steps.check.outputs.updates }}
+        run: |
+          title="Upstream updates for the kit"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
+                   --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          head -c 60000 report.md > body.md
+          if [ "${UPDATES:-0}" -gt 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file body.md
+            else
+              gh issue create --title "$title" --body-file body.md
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Everything is current again (check of $(date -u +%F))."
+          fi
