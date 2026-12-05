@@ -211,6 +211,11 @@ what to do for each change. The changelog lists only pull requests.
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "mcp-remote@0.16.6", "https://mcp-sap-docs.marianzeis.de/mcp"]
+    },
+    "rosa": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@rosa-mcp/server@1.16.0"]
     }
   }
 }
@@ -253,6 +258,12 @@ what to do for each change. The changelog lists only pull requests.
   the logon of every system with the CLI first (`arc1 search Z*` with the same environment).
 - `sap-docs` is a community MCP server that searches SAP Help, the ABAP keyword documentation and
   SAP community content: the first place to look before guessing an SAP fact.
+- `rosa` ([ROSA](https://github.com/ClementRingot/ROSA), MIT) answers whether an SAP object is
+  released for ABAP Cloud and names its successor. It reads SAP's Cloudification Repository, the
+  same data as `scripts/abap/released-api.py`, and needs no SAP connection. Run it locally as
+  above. A free public instance exists (`https://rosa.abaper.app/mcp`), but it has been offline
+  before, and a compliance check would send your object names to someone else's server. How to
+  use it: `guidelines/abap/abap-cloud.md`.
 
 ### Example: write in DEV, compare with QA
 
