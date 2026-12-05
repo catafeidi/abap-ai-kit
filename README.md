@@ -38,11 +38,12 @@ licences and pinned commits: `SOURCES.md`, `THIRD-PARTY-NOTICES.md`, `SOURCES.js
 | Style | [Clean ABAP](https://github.com/SAP/styleguides) (SAP, CC-BY-3.0), vendored in full |
 | Code review | [SAP ABAP code review guide](https://github.com/SAP/styleguides/tree/main/abap-code-review) (SAP, CC-BY-3.0), vendored |
 | Language, OO, design patterns, RAP/EML, ABAP Cloud, unit tests | [SAP ABAP cheat sheets](https://github.com/SAP-samples/abap-cheat-sheets) (SAP, Apache-2.0), 37 sheets vendored |
-| Clean core levels A-D, released APIs | [SAP Cloudification Repository](https://github.com/SAP/abap-atc-cr-cv-s4hc) (queried live by `released-api.py`), [SAP clean core white paper](https://www.sap.com/documents/2024/09/20aece06-d87e-0010-bca6-c68f7e60039b.html) |
+| Clean core levels A-D, released APIs | [SAP Cloudification Repository](https://github.com/SAP/abap-atc-cr-cv-s4hc) (queried live by `released-api.py` and the [ROSA](https://github.com/ClementRingot/ROSA) MCP server), [SAP clean core white paper](https://www.sap.com/documents/2024/09/20aece06-d87e-0010-bca6-c68f7e60039b.html) |
 | ABAP Cloud, ATC cloud readiness, migration | [likweitan/abap-skills](https://github.com/likweitan/abap-skills) (MIT): `abap-cloud`, `atc-cloudification`, `abap-cloud-migration` |
 | SAP development references (ABAP, CDS, UI5, Fiori, CAP, API style) | [secondsky/sap-skills](https://github.com/secondsky/sap-skills) (GPL-3.0) |
 | RAP architecture | [SAP Flight reference scenario](https://github.com/SAP-samples/abap-platform-refscen-flight), [RAP workshops](https://github.com/SAP-samples/abap-platform-rap-workshops) |
 | Object orientation | [SAP abap-oo-basics](https://github.com/SAP-samples/abap-oo-basics), [abap_oo_patterns](https://github.com/SchwarzIT/abap_oo_patterns) |
+| SAP systems through MCP | [ARC-1](https://github.com/arc-mcp/arc-1) (ADT), [ADAM](https://github.com/ClementRingot/ADAM) (ABAP debugger), [LISA](https://github.com/ClementRingot/LISA) (translations), all MIT, set up in `guidelines/devcontainer.md` |
 | Static checks | [abaplint](https://github.com/abaplint/abaplint) (configs in `templates/abaplint/`), [code pal for ABAP](https://github.com/SAP/code-pal-for-abap) |
 | UI5 / Fiori | [UI5 official documentation](https://github.com/UI5/docs) (CC-BY-SA-4.0): best practices, performance checklist, CSP, security, accessibility, testing, vendored; [UI5 MCP server](https://github.com/UI5/mcp-server) and [Fiori MCP server](https://github.com/SAP/open-ux-tools/tree/main/packages/fiori-mcp-server), [UI5 linter](https://github.com/UI5/linter); [Fiori elements feature showcase](https://github.com/SAP-samples/abap-platform-fiori-feature-showcase); [Fiori design guidelines](https://experience.sap.com/fiori-design-web/) |
 
@@ -52,8 +53,8 @@ licences and pinned commits: `SOURCES.md`, `THIRD-PARTY-NOTICES.md`, `SOURCES.js
 
 | Situation | What the AI does with the kit | How |
 |---|---|---|
-| You ask for new code on S/4HANA 2022+ | Writes **ABAP for Cloud Development** (level A) and checks every SAP object it uses; classic only through a documented wrapper | rule + `released-api.py` |
-| It wants to read `MARA` | Finds out it is level C and uses the released successor | `released-api.py` (below) |
+| You ask for new code on S/4HANA 2022+ | Writes **ABAP for Cloud Development** (level A) and checks every SAP object it uses; classic only through a documented wrapper | rule + ROSA MCP server or `released-api.py` |
+| It wants to read `MARA` | Finds out it is level C and uses the released successor | ROSA or `released-api.py` (below) |
 | You target 7.40 | Writes 7.40 syntax (no `ENUM`, no `RAISE EXCEPTION NEW`), cloud-ready style | `guidelines/abap/development.md`; optional check: abaplint 7.40 config (GitHub Action, `npx`, or ATC) |
 | A change is "done" | Only with ABAP Unit tests, test doubles for database / RFC / HTTP, checks green with real counts, and an independent review | definition of done |
 | You ask for a review | Findings ranked Blocker / Should fix / Nit, each with file, line and a concrete failure scenario; a read-only reviewer agent gives a second opinion | `abap-code-review` skill + agent, SAP's code review guide |
@@ -97,7 +98,7 @@ and why instead of skipping it.
 | *"Add a method that returns the open items of a customer"* | Designs behind an interface, writes the method for the project's release, adds ABAP Unit tests with a test double for the database access, runs the checks, then runs an independent review before calling it done |
 | *"Fix: the export dumps when the table is empty"* | Writes a failing test that reproduces the dump first, fixes it, shows the test passing, reviews the change |
 | *"Review this class"* / *"review my transport"* | Collects the change and its goal, checks facts on the system, hands the diff to the read-only `abap-reviewer` agent for a second opinion, reports Blocker / Should fix / Nit with file, line and a concrete failure scenario |
-| *"Can I use MARA / BAPI_USER_GET_DETAIL in ABAP Cloud?"* | Runs `released-api.py`: clean core level and the released successor (`I_PRODUCT`) |
+| *"Can I use MARA / BAPI_USER_GET_DETAIL in ABAP Cloud?"* | Asks the ROSA MCP server (or runs `released-api.py`): clean core level and the released successor (`I_PRODUCT`) |
 | *"Make this report ABAP Cloud ready"* | Uses `abap-cloud-migration`: finds unreleased objects, proposes released replacements or a documented wrapper |
 | *"Refactor this method to Clean ABAP"* | Pins the current behaviour with tests first, changes one thing per pass, asks before anything that could change behaviour |
 | *"Write unit tests for ZCL_ORDER_SERVICE"* | Extracts seams (interfaces, constructor injection) where needed and writes tests with `cl_abap_testdouble` or local fakes on 7.40 SP08 |
@@ -108,6 +109,9 @@ and why instead of skipping it.
 | *"Create a list report for the travel service"* | Uses the Fiori MCP server on your saved SAP system connection, puts the annotations in the backend, adds OPA5 tests, runs the UI5 linter, reviews before calling it done |
 | *"Why is this UI5 app slow?"* / *"is this app legacy-free?"* | Walks SAP's performance checklist and legacy-free rules against the code; UI5 linter and manifest validation through the UI5 MCP server |
 | *"Add a tile for this app to the launchpad"* | Target mapping, tile, catalog, space / page and role, in the transport layer that fits the delivery (`guidelines/ui5/launchpad.md`) |
+| *"Why does ZPROG dump since Monday?"* | Reads the whole ST22 dump, collects its history (first occurrence from ST22 itself), compares it with the import time of transports that touched the objects, hands over what is not verified (`guidelines/abap/sap-systems.md`) |
+| *"Why is LV_TOTAL 0 in ZCL_ORDER=>GET_TOTAL?"* | Sets a breakpoint with the ADAM MCP server, runs the unit tests once, quotes the value on each pass instead of guessing |
+| *"Translate the labels of ZI_ORDER into German"* | Finds the object and the transport with ARC-1, reads the original texts with LISA, writes the German texts in one call and reads them back |
 | *"Investigate support case 0123456"* | Case folder, every attachment read, known issues searched, root cause with evidence, answer drafted for your approval (`support-case`) |
 
 In Claude Code the independent review runs as a separate read-only agent; in Copilot and Codex
@@ -175,7 +179,7 @@ Open the kit folder in VS Code and run *Dev Containers: Reopen in Container*: Py
 Claude Code and gitleaks are installed and the kit is wired in, hooks included. For a project that
 is its own repository, copy `templates/devcontainer/` to `<project>/.devcontainer/`: the kit is
 cloned into the container on create. SAP user, passwords, ARC-1 as an MCP server that runs in the
-container, and the pitfalls: `guidelines/devcontainer.md`.
+container (plus ROSA, ADAM and LISA where a project needs them), and the pitfalls: `guidelines/devcontainer.md`.
 
 ## Quickstart from your AI chat (you already work with an assistant)
 
@@ -256,7 +260,8 @@ file. Details and commands: `guidelines/integrations.md`; check a machine with
 | CI | GitHub Actions, Azure Pipelines | `gh`, Azure DevOps MCP / `az pipelines` |
 | Test management | Azure Test Plans | Azure DevOps MCP |
 | Support cases (CRM) | Salesforce | `sf` CLI |
-| SAP systems | ADT for VS Code and its MCP server, or an ADT-based MCP server such as ARC-1 or vsp | `guidelines/abap/adt-vscode-setup.md`, `guidelines/devcontainer.md` (ARC-1); `sap-guard.py` blocks writes to read-only systems |
+| SAP systems | ADT for VS Code and its MCP server, or an ADT-based MCP server such as ARC-1 or vsp; optional: ADAM (debugger), LISA (translations) | `guidelines/abap/adt-vscode-setup.md`, `guidelines/devcontainer.md` (ARC-1, ADAM, LISA); `sap-guard.py` blocks writes to read-only systems |
+| Released SAP objects | SAP Cloudification Repository | ROSA MCP server, `released-api.py` |
 
 Not built yet: Zephyr / Xray test management in Jira, SAP Cloud ALM, ServiceNow. Contributions
 welcome (`CONTRIBUTING.md`).
