@@ -31,7 +31,7 @@ import urllib.request
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The kit's own files. skills/ is left out: it holds vendored material (check 1) whose examples
-# carry version numbers of their own.
+# carry version numbers of their own. Test folders hold sample pins.
 SCAN = ['AGENTS.md', 'README.md', 'guidelines', 'rules', 'templates', 'scripts', 'hooks',
         '.devcontainer', '.github', 'claude', 'agents']
 EXTENSIONS = ('.md', '.json', '.py', '.sh', '.ps1', '.cmd', '.yml', '.yaml', '')
@@ -49,7 +49,7 @@ def kit_files():
         if os.path.isfile(path):
             yield path
         for root, dirs, files in os.walk(path):
-            dirs[:] = [d for d in dirs if d not in ('node_modules', '__pycache__', '.git')]
+            dirs[:] = [d for d in dirs if d not in ('node_modules', '__pycache__', '.git', 'tests')]
             for name in files:
                 if os.path.splitext(name)[1] in EXTENSIONS:
                     yield os.path.join(root, name)

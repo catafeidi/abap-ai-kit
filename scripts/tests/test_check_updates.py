@@ -42,6 +42,7 @@ check('pins found', sorted(pins), [
 check('npm version', pins[('npm', 'arc-1')], ['1.11.0'])
 check('version from variable', pins[('release', 'gitleaks/gitleaks')], ['8.30.1'])
 check('action major', pins[('action', 'actions/checkout')], ['4'])
+check('test folders not scanned', any('/tests/' in f.replace(os.sep, '/') for f in cu.kit_files()), False)
 check('version order', cu.key('2.120.135') > cu.key('2.120.67'), True)
 check('version order equal', cu.key('1.11.0') > cu.key('1.11.0'), False)
 
