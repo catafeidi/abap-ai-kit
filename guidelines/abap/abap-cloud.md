@@ -40,6 +40,21 @@ An extension has the level of its least clean part. **Check every SAP object bef
 `python <kit>\scripts\abap\released-api.py <OBJECT> [--product public|pce|btp]` (data: SAP's
 Cloudification Repository). Not released: look for the successor it prints, or `--search`.
 
+**With the `rosa` MCP server connected** (setup: `guidelines/devcontainer.md`), use its tools
+instead. They read the same data:
+- `sap_check_clean_core_compliance` with the SAP objects of a class or a diff, by name only. It
+  finds the type itself and names the successors. Use it before a review and after you write code.
+- `sap_search_objects` with a few words of what you need ("purchase order", "send email") to find
+  a released object when you do not know its name.
+- **Set `system_type` to match the project:** `public_cloud` (S/4HANA Cloud Public Edition, the
+  default), `btp` (BTP ABAP environment), `private_cloud` or `on_premise` (add `version`). The
+  lists differ: an object released in one can be missing in another.
+- **Give the right object type, or none.** Released CDS views are listed as `CDS_STOB`. Asked
+  as `DDLS`, `I_PRODUCT` comes back as "not listed ... not released", although it is released
+  (checked with ROSA 1.16.0). When unsure of the type, use the compliance check or the search.
+- If the server is not connected, fall back to `released-api.py`. Neither one is the final word:
+  ATC with the clean core variant, or activation, decides.
+
 ## Rules in ABAP for Cloud Development
 - Only released (level A) SAP objects: CDS views (`I_*`), released classes and interfaces,
   released BAdIs / extension points, released RAP BOs. No `SELECT` on SAP tables (`MARA`, `VBAK`):
