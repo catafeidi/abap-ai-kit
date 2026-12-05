@@ -62,6 +62,14 @@ CASES = [  # (project, tool, input, expected decision; None = allowed)
     (PROJECT, "mcp__sap-ref__SAPTransport", {"action": "create", "requestType": "W"}, "deny"),
     (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "dumps"}, None),
     (PROJECT, "mcp__sap-ref__SAPActivate", {"action": "publish_srvb", "name": "ZX"}, "deny"),
+    # LISA (translations): its own server, or as an ARC-1 plugin
+    (PROJECT, "mcp__sap-ref__TranslateSetTexts", {"target_type": "data_element", "transport": "REFK900001"}, "deny"),
+    (PROJECT, "mcp__sap-ref__Custom_TranslateSetTexts", {"target_type": "data_element"}, "deny"),
+    (PROJECT, "mcp__sap-ref__TranslateGetTexts", {"target_type": "data_element"}, None),
+    (PROJECT, "mcp__sap-dev__TranslateSetTexts", {"target_type": "data_element"}, None),
+    # ADAM (debugger): observes only
+    (PROJECT, "mcp__sap-ref__abap_debug", {"type": "CLAS", "name": "ZCL_X", "line": 42}, None),
+    (PROJECT, "mcp__sap-ref__abap_breakpoints", {"action": "list"}, None),
     (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "atc", "name": "ZCL_X"}, None),
     (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "apply_quickfix", "name": "ZCL_X"}, None),
     (PROJECT, "mcp__sap-ref__SAPDiagnose", {"action": "trace_start"}, "ask"),

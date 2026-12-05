@@ -334,6 +334,73 @@ none of the write properties. Writes work only on the address of one system, nev
 the RAP generator. ARC-1 marks multi-system writes as experimental: setup and limits are in
 ARC-1's `docs_page/multi-target-setup.md` and `docs_page/multi-target-writes.md`.
 
+## Optional servers next to ARC-1: LISA (translations) and ADAM (debugger)
+
+ARC-1 has no tools for translations or for the debugger. Two MIT-licensed servers by the author of
+ROSA add them. Both are separate MCP servers and do not replace ARC-1. Add them only to projects
+that need them, pinned like ARC-1, as more entries in `<project>/.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "lisa-dev": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@lisa-mcp/server@0.9.7"],
+      "env": {
+        "MCP_TRANSPORT": "stdio",
+        "SAP_URL": "https://<dev-host>:<port>",
+        "SAP_CLIENT": "100",
+        "SAP_USERNAME": "${SAP_USER}",
+        "SAP_PASSWORD": "${SAP_PASSWORD_DEV_100}",
+        "SAP_I18N_SERVICE_PATH": "/sap/bc/http/sap/zi18n_service"
+      }
+    },
+    "adam-dev": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@adam-mcp/server@1.0.1"],
+      "env": {
+        "SAP_URL": "https://<dev-host>:<port>",
+        "SAP_CLIENT": "100",
+        "SAP_USER": "${SAP_USER}",
+        "SAP_PASSWORD": "${SAP_PASSWORD_DEV_100}"
+      }
+    }
+  }
+}
+```
+
+**[LISA](https://github.com/ClementRingot/LISA)** reads and writes the translations of data
+elements, domains, CDS views with their metadata extensions, message classes, text pools and
+text tables (tools `TranslateListLanguages`, `TranslateGetTexts`, `TranslateSetTexts`).
+- **It needs ABAP code in every system it serves.** Import the class `ZCL_I18N_SERVICE` from
+  LISA's `abap/` folder for your release, and expose it as an HTTP service (on-premise and private
+  cloud: also enable it in `UCON_HTTP_SERVICES`). It is third-party code in the customer's system:
+  review it and transport it like your own code.
+- **Only S/4HANA 2022 / ABAP Platform 2022 or later, the BTP ABAP environment and public cloud.**
+  It uses SAP's XCO i18n APIs. Not on ECC or SAP_BASIS 7.5x.
+- **Set `MCP_TRANSPORT` to `stdio`.** Without it LISA starts an HTTP server on port 8080 with no
+  logon in front of it.
+- **The user variable is `SAP_USERNAME`**, not `SAP_USER` as in ARC-1. LISA also reads a `.env`
+  file in its working folder: never put a password there.
+- **Run it as its own server, not as an ARC-1 plugin.** The plugin
+  (`@lisa-mcp/arc1-extension`) needs `SAP_ALLOW_PLUGIN_RAW_WRITES=true` in ARC-1, even for the
+  tools that only read, which weakens ARC-1's write switches. As its own server, `sap-guard.py`
+  denies `TranslateSetTexts` on read-only servers (list `lisa-qas` in
+  `.claude/sap-guard.json` like `sap-qas`).
+- Usage: "Translating objects (LISA)" in `guidelines/abap/sap-systems.md`.
+
+**[ADAM](https://github.com/ClementRingot/ADAM)** runs SAP's ABAP debugger through ADT, as Eclipse
+does: breakpoints (lines, methods, conditions, hit counts, exceptions, messages), watchpoints,
+steps, variables. Nothing is installed in the SAP system.
+- **On-premise SAP_BASIS 7.50 or later (ECC included) and the BTP ABAP environment.** The SAP user
+  needs `S_ADT_RES`, debug authorization (`S_DEVELOP` with `OBJTYPE = DEBUG`, `ACTVT = 03`) and,
+  with several application servers, `S_RFC` for function group `SADT_REST`.
+- **Development and test systems only.** Variable values are business data. A debug session in
+  production needs the customer's approval, as it would in SAP GUI.
+- Usage: "Debugging with ADAM" in `guidelines/abap/sap-systems.md`.
+
 ## Pitfalls
 
 - **Git push uses the host's credentials.** VS Code forwards Git credential requests to the host's
