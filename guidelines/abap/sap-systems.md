@@ -55,6 +55,39 @@ with the latest transport that happens to touch the object.
    the dump history (first, last, count, window, source), the suspect transport and why, and what
    is not verified. Dumps contain user names and business data: anonymise before you share.
 
+## Debugging with ADAM
+When reading the code does not explain a wrong value, look at it in the debugger with the `adam`
+MCP server (setup: `guidelines/devcontainer.md`) instead of guessing.
+- **One-shot first:** one `abap_debug` call with breakpoints and the variables to record. The
+  program runs once and is released. Use `hits` for several passes through a loop and a
+  `condition` for one specific pass.
+- **Trigger:** the object's ABAP Unit tests, if they reach the line. For a Fiori app: an OData
+  `GET`. Otherwise `trigger: "none"`, and the user starts the report or app as the same SAP user. SAP GUI
+  sessions opened from SAP Logon do not stop at these breakpoints (Eclipse's do not stop there
+  either); a session opened through SM51 does.
+- **Interactive sessions** (`interactive: true`) hold the program and an SAP work process until
+  `end`. End them as soon as you have the answer. `terminate: true` aborts the program: only when
+  the user asks.
+- If Eclipse or VS Code is already debugging the same user, ADAM refuses: ask the user to stop
+  that session. After a crash, `abap_breakpoints` lists and removes leftover breakpoints.
+- Quote what you saw with the line and value ("line 42, `LV_TOTAL` = 0 on pass 3"). Leave
+  business data out of notes and tickets beyond what the case needs.
+
+## Translating objects (LISA)
+With the `lisa` MCP server (setup: `guidelines/devcontainer.md`). LISA does not find objects or
+transports: ARC-1 finds the object and the transport, LISA writes the texts.
+1. `TranslateGetTexts` without a language: the texts in the original language. Then with the
+   target language: slots with `populated: false` are still to translate.
+2. Translate with the project's terminology: use the same term the SAP standard uses for the same
+   field in that language, if there is one.
+3. `TranslateSetTexts` with an explicit transport request, all fields of one object in one call.
+4. Read the target language again and compare it with what you wrote.
+- **CDS views:** use `target_type: "cds_entity"`. It covers the named view and its metadata
+  extension (DDLX) together. It does not cover the views below it: in a RAP stack, do one pass for
+  each view (`ZI_...` and `ZC_...`).
+- Which object types a system supports depends on its release: each tool's description lists
+  them, read from the system when LISA starts.
+
 ## How ADT and ADT-based MCP servers behave (verified in practice)
 - **The syntax check is not the release check.** It stops at the first error (to validate code
   after a line that depends on a not-yet-activated object, remove that line and check again), and

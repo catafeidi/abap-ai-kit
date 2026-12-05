@@ -57,7 +57,7 @@ relative to the kit root.
 | Entry points, dynamic SQL, authority checks, files, HTTP output | `guidelines/abap/security.md` |
 | ABAP Cloud, clean core, RAP: **cloud first** wherever the system allows it (BTP, S/4HANA Cloud, S/4HANA 2022+), cloud-ready Standard ABAP on older releases; the project `AGENTS.md` can fix it per package | `guidelines/abap/abap-cloud.md`; check every SAP object with the `rosa` MCP server where connected, else `scripts/abap/released-api.py <OBJECT>`; skills `abap-cloud`, `atc-cloudification`, `abap-cloud-migration` |
 | Where the kit's best practices come from, refreshing them | `SOURCES.md`; `scripts/update-references.py` |
-| Working on a live SAP system (MCP, ADT, RFC) | `guidelines/abap/sap-systems.md` |
+| Working on a live SAP system (MCP, ADT, RFC; short dumps, debugger, translations) | `guidelines/abap/sap-systems.md`; optional MCP servers ADAM (debugger) and LISA (translations) in `guidelines/devcontainer.md` |
 | Building or changing a SAP Fiori / UI5 app | `guidelines/ui5/development.md` (definition of done: UI5 linter 0, QUnit / OPA5, performance checklist, independent review); SAP's rules in skill `ui5-official-guidelines` |
 | Reviewing Fiori / UI5 code | `guidelines/ui5/code-review.md`; agent `ui5-reviewer` |
 | Tiles, target mappings, catalogs, spaces / pages, business roles | `guidelines/ui5/launchpad.md` |
