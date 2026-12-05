@@ -138,6 +138,12 @@ these rules, with error messages word for word, are in the skill `rap-implementa
   and read the sources; a batch can report "active" for an empty stub.
 - **The where-used list finds static references only.** Names used as text (dynamic EML, RTTI,
   configuration) need a text search.
+- **An emulator outside SAP is not evidence.**
+  [Open RAP Runtime](https://github.com/ClementRingot/Open-RAP-Runtime) (MIT) runs a RAP BO
+  without an SAP system: PostgreSQL, ABAP transpiled to JavaScript, OpenUI5. Use it only to learn
+  RAP or to show a prototype before a system exists. Its own list of known gaps covers handler
+  rules, EML forms, draft and `$metadata`. Never count a result there as passing: test and activate
+  on the SAP system.
 
 ## Definition of done: RAP additions
 
