@@ -31,3 +31,33 @@ spaces) -> user.
 - **Test as a user with only the business role**, not as a developer with full authorisation: the
   tile shows, the app starts, the OData service is authorised (PFCG start authorisation for the
   service).
+
+## SAP BTP ABAP environment
+
+The launchpad content is built from repository objects in ADT and from runtime roles; there is no
+PFCG, no CONF / CUST layer and no target mapping editor.
+
+### The chain
+`fiori deploy` -> **launchpad app descriptor item** (created by the deployment from the inbound in
+`manifest.json`: target mapping and tile) -> **IAM app** (type *External App*, with the descriptor
+item and the OData service) -> **business catalog** (holds IAM apps) -> **page template** (sections
+and tiles) -> **space template** (holds pages) -> **business role template** (holds catalogs; the space
+is linked by a separate assignment object) -> **business role** (created from the template in the app
+*Maintain Business Roles*, with users and launchpad spaces) -> user.
+
+### Rules and pitfalls
+- **A tile on a page is the descriptor item, not a catalog entry:** in the page template add a
+  visualization by its *Launchpad App Descriptor Item ID* (and the tile ID inside it).
+- **Activate page and space templates after saving** (Ctrl+F3). Saved but inactive templates do not
+  show in the launchpad, also after a cache reload; check the inactive objects.
+- **A space created in a business role from a template is a copy**: later changes to the template do
+  not reach it. Assign the template space, or maintain the copy as well.
+- **A template locked in someone else's open transport request** can only be changed in that request;
+  ADT adds a task of your own to it, and your change is released with theirs. Agree with the owner;
+  release the objects it references (for example your page) first or together.
+- **Tile texts come from the app's i18n files** (`i18n_<lang>.properties`): every deployed language is
+  shown in the user's logon language. The logon language at deployment only sets the original
+  language of the descriptor item.
+- **Test with two users:** one with the business role (tile shows, app starts, data loads) and one
+  without it (no tile). Opening `#<SemanticObject>-<action>` directly checks the role and target
+  mapping independently of the space.
