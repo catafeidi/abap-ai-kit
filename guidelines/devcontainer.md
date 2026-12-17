@@ -185,7 +185,7 @@ what to do for each change. The changelog lists only pull requests.
     "sap-dev": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-1@1.11.0"],
+      "args": ["-y", "arc-1@1.12.0"],
       "env": {
         "SAP_URL": "https://<host>:<port>",
         "SAP_CLIENT": "100",
@@ -199,7 +199,7 @@ what to do for each change. The changelog lists only pull requests.
     "sap-btp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-1@1.11.0"],
+      "args": ["-y", "arc-1@1.12.0"],
       "env": {
         "SAP_SYSTEM_TYPE": "btp",
         "SAP_BTP_SERVICE_KEY_FILE": "${WORKSPACE_FOLDER:-.}/.credentials/<SYS>.json",
@@ -210,12 +210,12 @@ what to do for each change. The changelog lists only pull requests.
     "sap-docs": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "mcp-remote@0.17.4", "https://mcp-sap-docs.marianzeis.de/mcp"]
+      "args": ["-y", "mcp-remote@0.18.3", "https://mcp-sap-docs.marianzeis.de/mcp"]
     },
     "rosa": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@rosa-mcp/server@1.16.0"]
+      "args": ["-y", "@rosa-mcp/server@1.16.1"]
     }
   }
 }
@@ -237,7 +237,8 @@ what to do for each change. The changelog lists only pull requests.
   (replaces one text match in a program, include or table) and `generate` (runs SAP's RAP service
   generator; try `dryRun=true` first). Denying `SAPWrite.update` in `SAP_DENY_ACTIONS` does not
   deny `edit_content`. `sap-guard.py` matches the action by its words, so it blocks both on
-  read-only servers. If you keep your own deny list, check it after every upgrade.
+  read-only servers. If you keep your own deny list, check it after every upgrade. 1.12.0 can also
+  create IAM business catalogs, external IAM apps and their catalog assignments in local BTP packages.
 - **The service key path must be absolute.** ARC-1 reads the file relative to the working folder of
   the MCP process; `WORKSPACE_FOLDER` is set by both dev container templates. Outside a container
   the fallback `.` applies and Claude Code must be started in the project root.
@@ -279,7 +280,7 @@ the way it always does, with the transport. QA stays read-only.
     "sap-dev": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-1@1.11.0"],
+      "args": ["-y", "arc-1@1.12.0"],
       "env": {
         "SAP_URL": "https://<dev-host>:<port>",
         "SAP_CLIENT": "100",
@@ -292,7 +293,7 @@ the way it always does, with the transport. QA stays read-only.
     "sap-qas": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "arc-1@1.11.0"],
+      "args": ["-y", "arc-1@1.12.0"],
       "env": {
         "SAP_URL": "https://<qas-host>:<port>",
         "SAP_CLIENT": "100",
