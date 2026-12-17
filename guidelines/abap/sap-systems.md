@@ -73,7 +73,10 @@ MCP server (setup: `guidelines/devcontainer.md`) instead of guessing.
 - Quote what you saw with the line and value ("line 42, `LV_TOTAL` = 0 on pass 3"). Leave
   business data out of notes and tickets beyond what the case needs.
 
-## Translating objects (LISA)
+## Translating objects (LISA, or XCO I18N without it)
+Translations are written by the AI, not typed by hand in SE63. Use LISA where the project has it;
+otherwise the XCO I18N runner below. Either way: read the target language first, write, read back.
+
 With the `lisa` MCP server (setup: `guidelines/devcontainer.md`). LISA does not find objects or
 transports: ARC-1 finds the object and the transport, LISA writes the texts.
 1. `TranslateGetTexts` without a language: the texts in the original language. Then with the
@@ -87,6 +90,27 @@ transports: ARC-1 finds the object and the transport, LISA writes the texts.
   each view (`ZI_...` and `ZC_...`).
 - Which object types a system supports depends on its release: each tool's description lists
   them, read from the system when LISA starts.
+
+**Without LISA: XCO I18N runner.** Where the release has `XCO_CP_I18N` (ABAP Cloud, S/4HANA
+2020+), write the translations from a `$TMP` runner (a report with a `RISK LEVEL HARMLESS` test
+class, run as a unit test; delete it afterwards). It covers message classes, metadata extensions
+(header info, facet / line item / field labels), data elements, domains, data definitions, text
+pools and text tables, and records `LANG` entries in a new task of the request:
+```abap
+DATA(scenario) = xco_cp_cts=>change_scenario->transported( '<request>' ).
+xco_cp_i18n=>target->message_class->message( iv_message_class_name = '<MSAG>'
+                                             iv_message_number     = '012'
+  )->set_translation(
+    it_texts = VALUE #( ( xco_cp_message_class=>text_attribute->message_short_text->create_text(
+                            xco_cp=>string( `German text` ) ) ) )
+    io_language = xco_cp=>language( 'D' ) io_change_scenario = scenario ).
+```
+- `get_translation` raises when there is no translation yet: catch it in the read pass.
+- A facet label is addressed by its 1-based position in the field's `@UI.facet` array. Inserting a
+  facet shifts the positions, and existing translations then sit on the wrong facet: check them
+  after every facet change.
+- After translating an abstract entity used as an action parameter, re-activate it so the OData
+  metadata shows the new language.
 
 ## How ADT and ADT-based MCP servers behave (verified in practice)
 - **The syntax check is not the release check.** It stops at the first error (to validate code
@@ -109,26 +133,6 @@ transports: ARC-1 finds the object and the transport, LISA writes the texts.
 - **Not every object type can be written.** If the server cannot create an object type (often
   domains, data elements, function groups), generate it with a report or class using the XCO
   library (`XCO_CP_GENERATION`) on releases that have it, or hand the definition to the user.
-- **Translations go through XCO I18N, not SE63 by hand.** Where the release has `XCO_CP_I18N`
-  (ABAP Cloud, S/4HANA 2020+), write them from a `$TMP` runner (a report with a `RISK LEVEL
-  HARMLESS` test class, run as a unit test; delete it afterwards). It covers message classes,
-  metadata extensions (header info, facet / line item / field labels), data elements, domains,
-  data definitions, text pools and text tables, and records `LANG` entries in a new task of the
-  request:
-  ```abap
-  DATA(scenario) = xco_cp_cts=>change_scenario->transported( '<request>' ).
-  xco_cp_i18n=>target->message_class->message( iv_message_class_name = '<MSAG>'
-                                               iv_message_number     = '012'
-    )->set_translation(
-      it_texts = VALUE #( ( xco_cp_message_class=>text_attribute->message_short_text->create_text(
-                              xco_cp=>string( `German text` ) ) ) )
-      io_language = xco_cp=>language( 'D' ) io_change_scenario = scenario ).
-  ```
-  Read the existing translations first (`get_translation` raises when there is none; catch it),
-  write, then read back. A facet label is addressed by its 1-based position in the field's
-  `@UI.facet` array: inserting a facet shifts the positions, and existing translations then sit on
-  the wrong facet. After translating an abstract entity used as an action parameter, re-activate
-  it so the OData metadata shows the new language.
 - **OData V4 service group publishing is per client** (`/IWFND/V4_ADMIN`). Published in the
   development client does not mean available in the test client: a Fiori app then fails with
   "Service group not published" and HTTP 404 on `$metadata`.
