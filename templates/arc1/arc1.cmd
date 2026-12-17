@@ -6,4 +6,4 @@ if "%PWVAR%"=="" (
   exit /b 1
 )
 for /f "tokens=2,*" %%a in ('reg query HKCU\Environment /v "%PWVAR%" 2^>nul ^| findstr /i /b /c:"    %PWVAR% "') do set "SAP_PASSWORD=%%b"
-npx -y arc-1@1.11.0 %*
+npx -y arc-1@1.12.0 %*

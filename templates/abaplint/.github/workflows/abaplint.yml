@@ -35,7 +35,7 @@ jobs:
       - name: abaplint, ${{ env.SYNTAX_LABEL }}
         run: |
           if [ -z "$(find src -type f 2>/dev/null | head -1)" ]; then echo "No sources yet."; exit 0; fi
-          npx --yes @abaplint/cli@2.120.135 "$SYNTAX_CONFIG" --format json > abaplint-result.json || true
+          npx --yes @abaplint/cli@2.120.145 "$SYNTAX_CONFIG" --format json > abaplint-result.json || true
           node .github/abaplint-annotate.js abaplint-result.json "abaplint $SYNTAX_LABEL"
 
   abap-cloud:
@@ -48,7 +48,7 @@ jobs:
       - name: abaplint, ABAP Cloud
         run: |
           if [ -z "$(find src -type f 2>/dev/null | head -1)" ]; then echo "No sources yet."; exit 0; fi
-          npx --yes @abaplint/cli@2.120.135 abaplint-cloud.json --format json > abaplint-result-cloud.json || true
+          npx --yes @abaplint/cli@2.120.145 abaplint-cloud.json --format json > abaplint-result-cloud.json || true
           node .github/abaplint-annotate.js abaplint-result-cloud.json "abaplint ABAP Cloud"
 
   clean-abap:
@@ -61,5 +61,5 @@ jobs:
       - name: abaplint, Clean ABAP
         run: |
           if [ -z "$(find src -type f 2>/dev/null | head -1)" ]; then echo "No sources yet."; exit 0; fi
-          npx --yes @abaplint/cli@2.120.135 abaplint-clean.json --format json > abaplint-result-clean.json || true
+          npx --yes @abaplint/cli@2.120.145 abaplint-clean.json --format json > abaplint-result-clean.json || true
           node .github/abaplint-annotate.js abaplint-result-clean.json "abaplint Clean ABAP"
