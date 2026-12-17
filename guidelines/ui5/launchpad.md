@@ -50,8 +50,9 @@ is linked by a separate assignment object) -> **business role** (created from th
   visualization by its *Launchpad App Descriptor Item ID* (and the tile ID inside it).
 - **Activate page and space templates after saving** (Ctrl+F3). Saved but inactive templates do not
   show in the launchpad, also after a cache reload; check the inactive objects.
-- **A space created in a business role from a template is a copy**: later changes to the template do
-  not reach it. Assign the template space, or maintain the copy as well.
+- **A copy of a space template** (made in the space and page apps, for example with a `ZZ_` ID) does
+  not follow later changes to the template. Assign the template space to the role where possible, or
+  maintain the copy as well.
 - **A template locked in someone else's open transport request** can only be changed in that request;
   ADT adds a task of your own to it, and your change is released with theirs. Agree with the owner;
   release the objects it references (for example your page) first or together.
