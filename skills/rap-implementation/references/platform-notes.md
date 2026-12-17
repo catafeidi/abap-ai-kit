@@ -58,6 +58,15 @@ Placeholders: `<Root>`, `<Child>`, `<BO>`, `<alias>`, `<field>`.
   service … does not exist"; the second attempt works. **Observed.**
 - `@AccessControl` on a projection warns "not allowed" when the base view has no access control; it
   still activates. **Confirmed.**
+- An element typed with a built-in type (`abap.char(n)`) gets no `Common.IsUpperCase` in the V4
+  metadata, so Fiori elements sends filter input as typed: lower-case input finds nothing on
+  upper-case keys. Typed with a data element whose domain does not allow lower case (for a plant the
+  released `WERKS_D`), the element gets `Common.IsUpperCase` and the filter converts the input. The
+  technical type stays the same, so no data conversion. A browser with cached metadata needs a reload
+  without cache. **Confirmed.**
+- `@ObjectModel.text.element` on the key plus `@UI.textArrangement` shows "Name (Key)" in the list
+  and in the filter token; with `@Consumption.valueHelpDefinition` on a `#VALUE_HELP` view the filter
+  gets the F4 dialog with search. **Confirmed.**
 
 ## 4. Service consumption model and OData V4 client
 
@@ -219,6 +228,9 @@ Placeholders: `<Root>`, `<Child>`, `<BO>`, `<alias>`, `<field>`.
 - A table entity is DDL source and is written as `DDLS` in ADT / ARC-1. `SAPWrite create type=TABL`
   always creates a classic `define table` stub; an `update` with table entity source then fails ("Can't
   save due to errors in source"). Fix: delete the stub, create it as `DDLS`. **Confirmed.**
+  Creating it as `TABL` with a name longer than 16 characters fails at once with "Select a shorter name
+  for …" (the classic table limit), although a table entity allows 25; nothing is created then.
+  **Confirmed.**
 
 ## 9. Draft, authorization, write paths
 
@@ -442,6 +454,15 @@ Placeholders: `<Root>`, `<Child>`, `<BO>`, `<alias>`, `<field>`.
   with the same name instead. A transport check may report "no transport needed" here; read the
   inactive objects first. **Confirmed.**
 - Parallel writes collide in the object directory; write objects one after another. **Observed.**
+- A package (`DEVC`) in a transportable software component on the BTP ABAP environment, created
+  through ARC-1 `create_package`, needs `responsible` = the internal ABAP user (the IAS e-mail is
+  rejected), `transportLayer` = the layer of the super package ("Transport layer  is invalid; use layer
+  … for superpackage …") and `recordChanges: true` ("Change recording must be activated for package
+  …"). **Confirmed.**
+- Launchpad page and space templates (`UIPG`, `UIST`) saved in the ADT editor stay **inactive** until
+  they are activated (Ctrl+F3); the launchpad shows only the active version, also after a cache
+  reload. The inactive-objects list shows them. ARC-1 cannot activate `UIPG`; activate it in ADT.
+  **Confirmed.**
 - Batch create / batch activation can report objects as "active" when only an empty stub is active
   (interface without methods, exception class without `INHERITING FROM`), even for a failed batch.
   Follow-up errors appear only at the consumers. After every batch or abort, check the inactive objects
@@ -656,6 +677,11 @@ Placeholders: `<Root>`, `<Child>`, `<BO>`, `<alias>`, `<field>`.
   LENGTH 10` with `CONV #( … )`). A free text entry has at most 200 characters; split longer texts.
   `cl_bali_log_db->save_log( … assign_to_current_appl_job = abap_true )` works in a job. Display in the
   standard apps not checked. **Confirmed** (in part).
+- Reading a log from the database (`cl_bali_log_db->load_log`, `load_logs_via_filter`, also before
+  `delete_log`) checks `S_APPL_LOG` (`ALG_OBJECT`, `ALG_SUBOBJ`, `ACTVT 03`; SAP Help *Read Application
+  Logs from the Database*). Without it: "You are not authorized to display the specified log". Writing
+  (`save_log`) works without it. A HARMLESS unit test that saves without commit can check the saved
+  instance, not the read-back from the database. **Confirmed.**
 - A job parameter field with a limited length **silently** cuts longer values set by a program (a 255
   character field kept 36 of 1,000 keys). **Confirmed.**
 
