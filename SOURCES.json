@@ -32,13 +32,13 @@
           "to": "skills/sap-abap/references/clean-abap/LICENSE-CC-BY-3.0.txt"
         }
       ],
-      "updated": "2026-12-05"
+      "updated": "2026-12-17"
     },
     {
       "name": "abap-cheat-sheets",
       "repo": "https://github.com/SAP-samples/abap-cheat-sheets",
       "license": "Apache-2.0",
-      "ref": "5e3abfa2cbe586bdadcabc42d36d2fb7bc8cc50f",
+      "ref": "b788ac7aba759c262465b6d41ada4cf3c1e8994d",
       "dirs": [
         {
           "from": "",
@@ -46,7 +46,7 @@
           "pattern": "^[0-9]{2}_.*\\.md$"
         }
       ],
-      "updated": "2026-12-05",
+      "updated": "2026-12-17",
       "files": [
         {
           "from": "LICENSE",
@@ -120,7 +120,7 @@
           ]
         }
       ],
-      "updated": "2026-12-05"
+      "updated": "2026-12-17"
     },
     {
       "name": "abap-skills",
@@ -150,7 +150,7 @@
           ]
         }
       ],
-      "updated": "2026-12-05"
+      "updated": "2026-12-17"
     },
     {
       "name": "ui5-docs",
@@ -211,7 +211,7 @@
           "to": "skills/ui5-official-guidelines/reference/test-starter-concept-and-setup.md"
         }
       ],
-      "updated": "2026-12-05"
+      "updated": "2026-12-17"
     }
   ]
 }
