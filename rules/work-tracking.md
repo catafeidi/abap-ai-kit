@@ -18,6 +18,8 @@ The project config and its own skills give the IDs, templates and exceptions.
 - **Keep the ticket in step with the work:** read it at the start of a task, compare it with what
   was built at the end, and report plainly: done / partly done / needs changing / decision needed.
   Close only with the user's agreement and the evidence the acceptance criteria ask for.
+- **Answer pull request reviews completely:** check every comment against the code, fix it or
+  ticket it, reply once (text approved), then resolve the answered threads. See skill `work-tracking`.
 - **Use the project's words:** ticket types, board process (Kanban: no "sprint"), field names.
 - Project rules in `integrations.json` (`rules`) apply on top, e.g. `weekdaysOnly`: no tracker
   writes on Saturday or Sunday; prepare the text and write it on the next weekday.

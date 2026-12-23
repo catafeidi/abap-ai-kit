@@ -25,6 +25,20 @@ one only for the flow around it.
 - Commits and pull requests carry the key (`code.rules.prTitle`). Follow project rules that forbid
   hand-made pull requests for some code (e.g. ABAP released through SAP).
 
+## When a review lands on a pull request
+Handle it end to end, without waiting to be asked:
+1. Read every review body and every inline thread (`gh pr view --json reviews,comments`,
+   `gh api repos/<owner>/<repo>/pulls/<n>/comments`), from people and from bots alike.
+2. Check each claim against the code (on the system for ABAP), not against your own earlier
+   conclusions. Sort: real defect -> fix (for ABAP released through SAP: a new task of the same
+   request, reviewed independently); out of scope -> a linked ticket; wrong or already covered ->
+   explain with the evidence.
+3. Draft one reply that answers every point (finding -> answer, ticket keys, tasks or commits).
+   Show it word for word; post it only after the user's yes.
+4. After the reply is posted and the fixes are on the branch, resolve every thread the reply answers
+   (GraphQL `resolveReviewThread`). Branch rules often require resolved threads before a merge.
+   Never approve or merge for the user.
+
 ## At the end
 1. CI: read the pipeline result of the change (`gh pr checks` / `gh run view --log-failed`,
    Azure Pipelines runs); a red result is reported, not hidden.
