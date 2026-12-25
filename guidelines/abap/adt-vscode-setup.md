@@ -33,6 +33,36 @@ show the user the [MANUAL] lines of the output, and stop at the password: never 
   is global in VS Code, not per destination), `readOnlyDestinations` (id prefixes the AI must
   not change, enforced by the hook).
 
+## Optional: the claude-code-abap plugin (Claude Code only)
+[claude-code-abap](https://github.com/albertmink/claude-code-abap) (MIT) makes Claude Code's own
+`Read`, `Grep`, `Glob`, `Edit` and `Write` work on `abap:` paths through the official ADT MCP server
+above, as on local files: `Grep` across a package with context lines, `@abap:ZCL_FOO` attaches an
+object to the prompt, `Write` creates a class, interface or program in one call. It also adds
+`/abap-destination`, `/abap-status` and running an `IF_OO_ADT_CLASSRUN` class. In the author's
+measurement, explaining a method and finding its uses took 4 tool calls instead of 109.
+
+Requirements:
+- Claude Code 2.1.339 or later, and Node.js 22.18 or later.
+- ADT for VS Code 1.2.1: its MCP server and its language server `adt-ls`.
+- macOS or Linux. Windows is not tested yet: use the dev container.
+- A destination that logs on without a dialog.
+
+1. Install: `/plugin install abap --marketplace albertmink/claude-code-abap`. Version 0.1.0 has no
+   version pin: read its changes before you update it.
+2. The plugin looks for an MCP server named `adt-dev`; step 3e registers `adt-vscode`. Set
+   `adt-vscode` in `/config` → **abap** → **ADT MCP server**.
+3. Start Claude Code with `claude --allowedTools Grep,Glob`, every time: without the flag, `Grep`
+   and `Glob` on `abap:` paths are missing.
+4. `/abap-destination <ID>` binds the session to one system; `/abap-status` checks everything.
+
+**What it does not protect:** plan mode, accept-edits and `Edit(abap:*)` permission rules do not
+stop a remote `Edit`, and `sap-guard.py` does not see it (the plugin calls the server itself).
+There is no `/diff` and no undo. Bind only destinations where the project allows changes; a
+read-only system stays read-only through the SAP user's authorizations, not through the plugin.
+`Write`, activation, `run` and creating a transport do go through the permission check. The
+working rules it follows are in "Working on a system as on a Git checkout",
+`guidelines/abap/sap-systems.md`.
+
 ## In a dev container
 The official server runs inside the VS Code extension. For an MCP server that runs in the
 container itself (and for SAP BTP ABAP environment with a service key), use ARC-1:

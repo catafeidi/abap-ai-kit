@@ -16,6 +16,24 @@
 - When a tool cannot reach a system (VPN, port, handler missing), say so and say which fallback
   system you used instead. Do not conclude that something does not exist.
 
+## Working on a system as on a Git checkout
+A local repository keeps track of where you are and what you changed. An SAP system does not, so
+keep these four facts yourself for the whole session, and say them when they change (idea and
+rules from [claude-code-abap](https://github.com/albertmink/claude-code-abap)):
+
+| Git | SAP | Rule |
+|---|---|---|
+| the checkout | the **system and client** | One system per session. Switch only when the user says so; never call another MCP server's tools as a fallback, it may reach another landscape. |
+| the branch | the **transport request** | The user chooses it. Never pick or create one yourself; ask, and list the requests the system offers. Let the system's transport check decide whether a change is recorded at all, not the package name. |
+| what you have read | the **source you have seen** | Change only lines you have read from the current saved source. If anyone saved the object since, read it again (ARC-1: `format="editable"` and `expectedSourceHash`). Before overwriting a whole object, read all of it. |
+| the uncommitted diff | the **inactive objects** | Keep a list of what you saved and did not activate. The work is not done while it has entries; activate only when the user agrees. |
+
+- **Read sparsely.** Search the system with context lines (a few lines before and after each hit)
+  instead of reading objects one by one. For a large object, read its outline or the one method
+  first (ARC-1: `methodView="signature"`, or the method name), then only the lines you need.
+- **Save one object at a time.** Reads may run in parallel; a read of an object you are saving
+  waits for the save.
+
 ## Evidence for SAP facts (do not guess)
 - **Order of evidence:** the system itself (error message, code completion, generated code, ADT)
   -> SAP documentation (ABAP keyword documentation, SAP Help, through the `sap-docs` MCP server
