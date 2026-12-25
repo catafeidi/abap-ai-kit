@@ -19,6 +19,8 @@ GITLEAKS_VERSION=8.30.1
 curl -L "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/x.tar.gz"
 curl -L https://github.com/owner/tool/releases/download/v2.0.0/tool.tar.gz
       - uses: actions/checkout@v4
+1. Install: `/plugin install abap --marketplace albertmink/claude-code-abap` (checked with 0.1.0).
+`/plugin install other --marketplace owner/repo` without a version
 mail johndoe@example.com, python 3.11, node@22, version 1.2.3, see arc-1@latest
 '''
 
@@ -38,7 +40,9 @@ with tempfile.TemporaryDirectory() as folder:
 
 check('pins found', sorted(pins), [
     ('action', 'actions/checkout'), ('npm', '@abaplint/cli'), ('npm', '@ui5/mcp-server'),
-    ('npm', 'arc-1'), ('release', 'gitleaks/gitleaks'), ('release', 'owner/tool')])
+    ('npm', 'arc-1'), ('plugin', 'albertmink/claude-code-abap:abap'), ('release', 'gitleaks/gitleaks'),
+    ('release', 'owner/tool')])
+check('plugin version', pins[('plugin', 'albertmink/claude-code-abap:abap')], ['0.1.0'])
 check('npm version', pins[('npm', 'arc-1')], ['1.11.0'])
 check('version from variable', pins[('release', 'gitleaks/gitleaks')], ['8.30.1'])
 check('action major', pins[('action', 'actions/checkout')], ['4'])
@@ -49,6 +53,7 @@ check('version order equal', cu.key('1.11.0') > cu.key('1.11.0'), False)
 # The whole report with the network replaced
 cu.npm_latest = lambda name: {'arc-1': ('1.12.0', 'https://example.invalid/arc-1')}.get(name, ('0.0.1', 'x'))
 cu.github_latest = lambda repo: ('7.0.0', 'https://example.invalid/' + repo)
+cu.plugin_latest = lambda name: ('0.2.0', 'https://example.invalid/commits')
 with tempfile.TemporaryDirectory() as folder:
     path = os.path.join(folder, 'sample.sh')
     open(path, 'w', encoding='utf-8').write(SAMPLE)
@@ -62,7 +67,8 @@ check('npm behind reported', '| npm | `arc-1` | 1.11.0 | 1.12.0 |' in report, Tr
 check('npm current not reported', '`@ui5/mcp-server`' in report, False)
 check('action behind reported', '| action | `actions/checkout` | v4 | 7.0.0 |' in report, True)
 check('release behind reported', '| release | `gitleaks/gitleaks` | 8.30.1 | 7.0.0 |' in report, False)
-check('count', '**3 update(s).**' in report, True)
+check('plugin behind reported', '| plugin | `albertmink/claude-code-abap:abap` | 0.1.0 | 0.2.0 |' in report, True)
+check('count', '**4 update(s).**' in report, True)
 
 print('failures:', fails)
 raise SystemExit(1 if fails else 0)
