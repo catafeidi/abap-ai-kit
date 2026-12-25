@@ -43,7 +43,7 @@ licences and pinned commits: `SOURCES.md`, `THIRD-PARTY-NOTICES.md`, `SOURCES.js
 | SAP development references (ABAP, CDS, UI5, Fiori, CAP, API style) | [secondsky/sap-skills](https://github.com/secondsky/sap-skills) (GPL-3.0) |
 | RAP architecture | [SAP Flight reference scenario](https://github.com/SAP-samples/abap-platform-refscen-flight), [RAP workshops](https://github.com/SAP-samples/abap-platform-rap-workshops) |
 | Object orientation | [SAP abap-oo-basics](https://github.com/SAP-samples/abap-oo-basics), [abap_oo_patterns](https://github.com/SchwarzIT/abap_oo_patterns) |
-| SAP systems through MCP | [ARC-1](https://github.com/arc-mcp/arc-1) (ADT), [ADAM](https://github.com/ClementRingot/ADAM) (ABAP debugger), [LISA](https://github.com/ClementRingot/LISA) (translations), all MIT, set up in `guidelines/devcontainer.md` |
+| SAP systems through MCP | [ARC-1](https://github.com/arc-mcp/arc-1) (ADT), [ADAM](https://github.com/ClementRingot/ADAM) (ABAP debugger), [LISA](https://github.com/ClementRingot/LISA) (translations), all MIT, set up in `guidelines/devcontainer.md`; [claude-code-abap](https://github.com/albertmink/claude-code-abap) (MIT, Claude Code plugin on SAP's ADT MCP server) and its working rules |
 | Static checks | [abaplint](https://github.com/abaplint/abaplint) (configs in `templates/abaplint/`), [code pal for ABAP](https://github.com/SAP/code-pal-for-abap) |
 | UI5 / Fiori | [UI5 official documentation](https://github.com/UI5/docs) (CC-BY-SA-4.0): best practices, performance checklist, CSP, security, accessibility, testing, vendored; [UI5 MCP server](https://github.com/UI5/mcp-server) and [Fiori MCP server](https://github.com/SAP/open-ux-tools/tree/main/packages/fiori-mcp-server), [UI5 linter](https://github.com/UI5/linter); [Fiori elements feature showcase](https://github.com/SAP-samples/abap-platform-fiori-feature-showcase); [Fiori design guidelines](https://experience.sap.com/fiori-design-web/) |
 
@@ -113,6 +113,7 @@ and why instead of skipping it.
 | *"Create a list report for the travel service"* | Uses the Fiori MCP server on your saved SAP system connection, puts the annotations in the backend, adds OPA5 tests, runs the UI5 linter, reviews before calling it done |
 | *"Why is this UI5 app slow?"* / *"is this app legacy-free?"* | Walks SAP's performance checklist and legacy-free rules against the code; UI5 linter and manifest validation through the UI5 MCP server |
 | *"Add a tile for this app to the launchpad"* | Target mapping, tile, catalog, space / page and role, in the transport layer that fits the delivery (`guidelines/ui5/launchpad.md`) |
+| *"Where is CL_ABAP_TYPEDESCR=>DESCRIBE_BY_NAME used in package SAFF_CORE?"* | Searches the system with context lines instead of reading objects one by one, reads only the lines it needs, answers with line numbers; it keeps track of system, transport, what it has read and what is still inactive (`guidelines/abap/sap-systems.md`; with the claude-code-abap plugin as native `Grep` / `Read`) |
 | *"Why does ZPROG dump since Monday?"* | Reads the whole ST22 dump, collects its history (first occurrence from ST22 itself), compares it with the import time of transports that touched the objects, hands over what is not verified (`guidelines/abap/sap-systems.md`) |
 | *"Why is LV_TOTAL 0 in ZCL_ORDER=>GET_TOTAL?"* | Sets a breakpoint with the ADAM MCP server, runs the unit tests once, quotes the value on each pass instead of guessing |
 | *"Translate the labels of ZI_ORDER into German"* | Finds the object and the transport with ARC-1, reads the original texts with LISA, writes the German texts in one call and reads them back |
@@ -264,7 +265,7 @@ file. Details and commands: `guidelines/integrations.md`; check a machine with
 | CI | GitHub Actions, Azure Pipelines | `gh`, Azure DevOps MCP / `az pipelines` |
 | Test management | Azure Test Plans | Azure DevOps MCP |
 | Support cases (CRM) | Salesforce | `sf` CLI |
-| SAP systems | ADT for VS Code and its MCP server, or an ADT-based MCP server such as ARC-1 or vsp; optional: ADAM (debugger), LISA (translations) | `guidelines/abap/adt-vscode-setup.md`, `guidelines/devcontainer.md` (ARC-1, ADAM, LISA); `sap-guard.py` blocks writes to read-only systems |
+| SAP systems | ADT for VS Code and its MCP server, or an ADT-based MCP server such as ARC-1 or vsp; optional: ADAM (debugger), LISA (translations), the claude-code-abap plugin for Claude Code | `guidelines/abap/adt-vscode-setup.md` (with the plugin), `guidelines/devcontainer.md` (ARC-1, ADAM, LISA); `sap-guard.py` blocks writes to read-only systems |
 | Released SAP objects | SAP Cloudification Repository | ROSA MCP server, `released-api.py` |
 
 Not built yet: Zephyr / Xray test management in Jira, SAP Cloud ALM, ServiceNow. Contributions
