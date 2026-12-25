@@ -49,7 +49,7 @@ licences and pinned commits: `SOURCES.md`, `THIRD-PARTY-NOTICES.md`, `SOURCES.js
 
 `python scripts/update-references.py` shows what changed upstream; `--apply` takes it.
 `python scripts/check-updates.py` reports that and every pinned version that is behind (MCP servers,
-abaplint CLI, gitleaks, GitHub Actions). The weekly `check-updates` workflow keeps one issue,
+abaplint CLI, gitleaks, GitHub Actions, the claude-code-abap plugin). The weekly `check-updates` workflow keeps one issue,
 "Upstream updates for the kit", open while something is behind. Nothing updates itself: ask the
 assistant to work through the issue; it reads the release notes and proposes a pull request.
 

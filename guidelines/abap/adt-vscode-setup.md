@@ -47,8 +47,9 @@ Requirements:
 - macOS or Linux. Windows is not tested yet: use the dev container.
 - A destination that logs on without a dialog.
 
-1. Install: `/plugin install abap --marketplace albertmink/claude-code-abap`. Version 0.1.0 has no
-   version pin: read its changes before you update it.
+1. Install: `/plugin install abap --marketplace albertmink/claude-code-abap` (checked with 0.1.0).
+   A plugin has no version pin; the weekly `check-updates` workflow reports a newer version. Read
+   its changes before you update it, then change the version on this line.
 2. The plugin looks for an MCP server named `adt-dev`; step 3e registers `adt-vscode`. Set
    `adt-vscode` in `/config` → **abap** → **ADT MCP server**.
 3. Start Claude Code with `claude --allowedTools Grep,Glob`, every time: without the flag, `Grep`

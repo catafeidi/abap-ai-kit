@@ -14,6 +14,10 @@ Nothing is changed. Checks:
      release.
   4. GitHub Actions (`uses: <owner>/<repo>@v<N>`), compared with the major version of the latest
      release.
+  5. Claude Code plugins installed from a GitHub marketplace
+     (`plugin install <name> --marketplace <owner>/<repo>`, with `checked with <x.y.z>` on the same
+     line), compared with the version in the plugin's `.claude-plugin/plugin.json` on the default
+     branch. Plugins have no version pin: the marker is the version the kit was checked with.
 
 Change a pin only after reading the release notes. The weekly workflow
 .github/workflows/check-updates.yml runs this and keeps one issue open while something is behind.
@@ -40,6 +44,7 @@ NPM_PIN = re.compile(r'(?<![\w./@-])((?:@[a-z0-9][\w.-]*/)?[a-z0-9][\w.-]*)@(' +
 RELEASE_URL = re.compile(r'github\.com/([\w.-]+)/([\w.-]+)/releases/download/v?(' + SEMVER + r'|\$\{(\w+)\})')
 VERSION_VAR = re.compile(r'^\s*(?:export\s+)?(\w+_VERSION)\s*=\s*["\']?(' + SEMVER + r')', re.M)
 ACTION = re.compile(r'uses:\s*([\w.-]+)/([\w.-]+)@v(\d+)\b')
+PLUGIN = re.compile(r'plugin install ([\w.-]+) --marketplace ([\w.-]+/[\w.-]+)\b.*?checked with (' + SEMVER + r')')
 TIMEOUT = 30
 
 
@@ -60,7 +65,9 @@ def rel(path):
 
 
 def find_pins(files):
-    """Return {('npm'|'release'|'action', name): {version: [file:line, ...]}}."""
+    """Return {('npm'|'release'|'action'|'plugin', name): {version: [file:line, ...]}}.
+
+    A plugin's name is `<marketplace owner>/<repo>:<plugin>`."""
     pins = {}
 
     def add(kind, name, version, where):
@@ -81,6 +88,8 @@ def find_pins(files):
                     add('release', f'{owner}/{repo}', version, where)
             for owner, repo, major in ACTION.findall(line):
                 add('action', f'{owner}/{repo}', major, where)
+            for plugin, marketplace, version in PLUGIN.findall(line):
+                add('plugin', f'{marketplace}:{plugin}', version, where)
             if 'releases/download' in line or 'uses:' in line:
                 continue
             for name, version in NPM_PIN.findall(line):
@@ -117,6 +126,20 @@ def github_latest(repo):
     return data['tag_name'].lstrip('v'), data.get('html_url') or f'https://github.com/{repo}/releases'
 
 
+def plugin_latest(name):
+    """Version of a plugin in its marketplace repository (default branch), and its commit history."""
+    repo, plugin = name.split(':', 1)
+    raw = f'https://raw.githubusercontent.com/{repo}/HEAD'
+    path = '.'
+    for entry in get_json(f'{raw}/.claude-plugin/marketplace.json').get('plugins', []):
+        if entry.get('name') == plugin and isinstance(entry.get('source'), str):
+            path = entry['source']
+            break
+    path = path.strip('/').removeprefix('./').strip('.')
+    manifest = '/'.join(part for part in (raw, path, '.claude-plugin/plugin.json') if part)
+    return get_json(manifest)['version'], f'https://github.com/{repo}/commits'
+
+
 def key(version):
     return tuple(int(part) for part in re.findall(r'\d+', version)[:3])
 
@@ -145,6 +168,8 @@ def main():
                 found = npm_latest(name)
                 if found is None:
                     continue
+            elif kind == 'plugin':
+                found = plugin_latest(name)
             else:
                 found = github_latest(name)
         except Exception as error:  # network, rate limit, no releases: report, do not fail
@@ -161,7 +186,8 @@ def main():
     report = ['# Upstream updates for the kit', '']
     if rows:
         report += ['## Pinned versions', '',
-                   'Read the release notes before you change a pin; change every place listed.', '',
+                   'Read the release notes before you change a pin; change every place listed. '
+                   'For a plugin, update it, then change the `checked with` version.', '',
                    '| Kind | Name | Kit | Latest | Read first | Where |', '|---|---|---|---|---|---|', *rows, '']
     else:
         report += ['## Pinned versions', '', 'All pinned versions are current.', '']
